@@ -28,12 +28,6 @@ public abstract class Chemin {
         return n;
     }
 
-    public int nbDescentes() {
-        int n = 0;
-        for (Etape e : etapes) if (e.getSegment().estPiste()) n++;
-        return n;
-    }
-
     /** @return les identifiants des segments, dans l'ordre */
     public List<String> ids() {
         List<String> r = new ArrayList<>();

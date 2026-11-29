@@ -15,6 +15,13 @@ public class Filtre {
     /** Filtre de base : seuls les segments ouverts sont acceptés. */
     public Filtre() { }
 
+    /** Filtre correspondant aux critères d'un usager (niveau maximum, types de remontées exclus). */
+    public static Filtre depuis(Criteres c) {
+        Filtre f = new Filtre().niveauMax(c.getNiveauMax());
+        for (TypeRemontee t : c.getTypesExclus()) f.exclure(t);
+        return f;
+    }
+
     public Filtre niveauMax(Niveau n) { this.niveauMax = n; return this; }
     public Filtre exclure(TypeRemontee t) { typesExclus.add(t); return this; }
 

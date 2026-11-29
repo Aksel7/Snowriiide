@@ -12,9 +12,24 @@ import java.util.*;
  */
 public class RechercheParcours {
 
-    /** @return le parcours le plus court selon le critère, ou null s'il n'en existe aucun */
-    public Parcours chercher(Domaine d, Point depart, int nbDescentes, boolean retour,
-                             Critere critere, Filtre filtre) {
+    /**
+     * Cherche un parcours de criteres.getNbDescentes() descentes depuis depart.
+     * @param retour vrai si le parcours doit revenir au point de départ
+     * @return le parcours le plus court selon le critère, ou null s'il n'en existe aucun
+     *         qui respecte les critères (filtres et bornes)
+     */
+    public Parcours chercher(Domaine d, Point depart, Criteres criteres, boolean retour) {
+        criteres.valider();
+        if (criteres.isParcoursVarie())
+            throw new UnsupportedOperationException("Parcours varié (retour sur trace) : pas encore codé");
+        Parcours p = chercher(d, depart, criteres.getNbDescentes(), retour,
+                criteres.getCritere(), Filtre.depuis(criteres));
+        return p != null && criteres.respecteBornes(p) ? p : null;
+    }
+
+    /** Recherche de base, utilisée par la méthode précédente et par les tests. */
+    Parcours chercher(Domaine d, Point depart, int nbDescentes, boolean retour,
+                      Critere critere, Filtre filtre) {
         int n = d.nbPoints(), k = nbDescentes + 1;
         long[] dist = new long[n * k];
         Arrays.fill(dist, Long.MAX_VALUE);

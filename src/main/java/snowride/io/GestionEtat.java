@@ -12,17 +12,14 @@ import java.util.*;
  */
 public class GestionEtat {
 
-    /** Applique etat.txt au domaine ; les erreurs sont ajoutées à la liste fournie. */
-    public void appliquer(Path f, Domaine d, List<String> erreurs) throws FormatFichierException {
-        List<Integer> numeros = new ArrayList<>();
-        List<String[]> lignes = ChargeurDomaine.lireChamps(f, 3, numeros);
-        for (int i = 0; i < lignes.size(); i++) {
-            String[] c = lignes.get(i);
-            Segment s = d.trouverSegment(c[1]);
-            if (s == null) { erreurs.add("etat.txt ligne " + numeros.get(i) + " : élément " + c[1] + " inconnu"); continue; }
-            if (c[2].equals("OUVERT")) s.ouvrir();
-            else if (c[2].equals("FERME")) s.fermer();
-            else erreurs.add("etat.txt ligne " + numeros.get(i) + " : état " + c[2] + " inconnu");
+    /** Applique etat.txt au domaine ; les éléments inconnus sont signalés au validateur. */
+    public void appliquer(Path f, Domaine d, ValidateurDomaine v) throws FormatFichierException {
+        for (ChargeurDomaine.Ligne l : ChargeurDomaine.lire(f, 3)) {
+            String ou = "etat.txt ligne " + l.numero;
+            Segment s = v.elementExistant(d, l.champs[1], ou);
+            Etat e = v.valeurConnue(Etat.class, l.champs[2], ou, "état");
+            if (s == null || e == null) continue;
+            if (e == Etat.OUVERT) s.ouvrir(); else s.fermer();
         }
     }
 

@@ -51,10 +51,17 @@ public class VerificationJeuxDeDonnees {
         egal("fermeture P2", "aucun impact", r.getPointsInaccessibles().isEmpty() && r.getSegmentsInutilisables().isEmpty() ? "aucun impact" : "impact");
         egal("le domaine n'a pas été modifié", "OUVERT", s(d, "L3").getEtat().toString());
         RechercheParcours rp = new RechercheParcours();
-        Parcours pa = rp.chercher(d, p(d, "BASE"), 3, true, Critere.DUREE, new Filtre());
-        egal("parcours BASE 3 descentes retour", "[L1, P9, P10, P8] 1082 s", pa.ids() + " " + pa.dureeTotale() + " s");
-        pa = rp.chercher(d, p(d, "BASE"), 2, true, Critere.DUREE, new Filtre().niveauMax(Niveau.VERTE));
+        Criteres c = new Criteres();
+        c.setNbDescentes(3);
+        Parcours pa = rp.chercher(d, p(d, "BASE"), c, true);
+        egal("parcours BASE 3 descentes retour", "[L1, P9, P10, P8] 1082 s 3 descentes",
+                pa.ids() + " " + pa.dureeTotale() + " s " + pa.getNbDescentes() + " descentes");
+        c.setNbDescentes(2);
+        c.setNiveauMax(Niveau.VERTE);
+        pa = rp.chercher(d, p(d, "BASE"), c, true);
         egal("parcours BASE 2 descentes vertes", "[L1, P3, L1, P3] 2330 s", pa.ids() + " " + pa.dureeTotale() + " s");
+        c.setDureeMax(2000);
+        egal("même parcours limité à 2000 s", "aucun", texte(rp.chercher(d, p(d, "BASE"), c, true)));
     }
 
     static void verifierValPerdu() throws Exception {
@@ -67,8 +74,10 @@ public class VerificationJeuxDeDonnees {
         nonAcc.addAll(r.getPointsSansRetour());
         egal("points non accessibles", "[C3, CAFE, IS1, IS2, R1, T1, X1, X2]", ids(nonAcc));
         egal("nombre de zones", "4", String.valueOf(r.getZones().size()));
-        egal("parcours 2 descentes vertes", "aucun",
-                texte(new RechercheParcours().chercher(d, p(d, "GARE"), 2, true, Critere.DUREE, new Filtre().niveauMax(Niveau.VERTE))));
+        Criteres c = new Criteres();
+        c.setNbDescentes(2);
+        c.setNiveauMax(Niveau.VERTE);
+        egal("parcours 2 descentes vertes", "aucun", texte(new RechercheParcours().chercher(d, p(d, "GARE"), c, true)));
     }
 
     static void verifierGrandeCombe() throws Exception {
