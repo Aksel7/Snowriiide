@@ -1,0 +1,16 @@
+# id;nom;depart;arrivee;niveau;longueur_m;etat_initial
+id;nom;depart;arrivee;niveau;longueur_m;etat_initial
+P1;Aiguille;SOMA;CROIX;ROUGE;1200;OUVERT
+P2;Les Lys;CROIX;MI;BLEUE;1500;OUVERT
+P3;Retour Village;MI;BASE;VERTE;2500;OUVERT
+P4;La Directe;MI;BASE;NOIRE;1400;OUVERT
+P5;Couloir du Col;COL;CUL;NOIRE;1100;OUVERT
+P6;La Combe;SOMB;LAC;ROUGE;1800;OUVERT
+P7;Bord du Lac;LAC;BOIS;BLEUE;900;OUVERT
+P8;Les Sapins;BOIS;BASE;VERTE;1300;OUVERT
+P8;Chemin de la Marmotte;MI;RESTO;VERTE;200;OUVERT
+P10;Sous la Marmotte;RESTO;BOIS;BLEUE;1000;OUVERT
+P11;Accès hors-sac;MI;HS;VERTE;100;OUVERT
+P12;Liaison du Lac;HS;LAC;VERTE;700;OUVERT
+P13;Descente des Bois;BOIS;SAN;VERTE;600;OUVERT
+P14;Arrivée Village;SAN;BASE;VERTE;80;OUVERT

@@ -1,0 +1,58 @@
+# id;nom;type;altitude_m;acces
+id;nom;type;altitude_m;acces
+NORD_BAS;Nord bas;POINT;1300;1
+NORD_MI;Nord mi-pente;POINT;1750;0
+NORD_HAUT;Nord sommet;POINT;2200;0
+NORD_J1;Nord croisement 1;POINT;2117;0
+NORD_J2;Nord croisement 2;POINT;2030;0
+NORD_J3;Nord croisement 3;POINT;1944;0
+NORD_J4;Nord croisement 4;POINT;1850;0
+NORD_J5;Nord croisement 5;POINT;1784;0
+NORD_J6;Nord croisement 6;POINT;1700;0
+NORD_J7;Nord croisement 7;POINT;1613;0
+NORD_J8;Nord croisement 8;POINT;1530;0
+NORD_J9;Nord croisement 9;POINT;1477;0
+NORD_J10;Nord croisement 10;POINT;1372;0
+NORD_RESTO;Restaurant Nord;RESTAURANT;1730;0
+EST_BAS;Est bas;POINT;1450;1
+EST_MI;Est mi-pente;POINT;1900;0
+EST_HAUT;Est sommet;POINT;2350;0
+EST_J1;Est croisement 1;POINT;2256;0
+EST_J2;Est croisement 2;POINT;2190;0
+EST_J3;Est croisement 3;POINT;2084;0
+EST_J4;Est croisement 4;POINT;2002;0
+EST_J5;Est croisement 5;POINT;1929;0
+EST_J6;Est croisement 6;POINT;1855;0
+EST_J7;Est croisement 7;POINT;1769;0
+EST_J8;Est croisement 8;POINT;1700;0
+EST_J9;Est croisement 9;POINT;1624;0
+EST_J10;Est croisement 10;POINT;1538;0
+EST_RESTO;Restaurant Est;RESTAURANT;1880;0
+SUD_BAS;Sud bas;POINT;1600;0
+SUD_MI;Sud mi-pente;POINT;2050;0
+SUD_HAUT;Sud sommet;POINT;2500;0
+SUD_J1;Sud croisement 1;POINT;2416;0
+SUD_J2;Sud croisement 2;POINT;2312;0
+SUD_J3;Sud croisement 3;POINT;2240;0
+SUD_J4;Sud croisement 4;POINT;2158;0
+SUD_J5;Sud croisement 5;POINT;2078;0
+SUD_J6;Sud croisement 6;POINT;2002;0
+SUD_J7;Sud croisement 7;POINT;1931;0
+SUD_J8;Sud croisement 8;POINT;1860;0
+SUD_J9;Sud croisement 9;POINT;1753;0
+SUD_J10;Sud croisement 10;POINT;1678;0
+SUD_RESTO;Restaurant Sud;RESTAURANT;2030;0
+OUEST_BAS;Ouest bas;POINT;1500;0
+OUEST_MI;Ouest mi-pente;POINT;1950;0
+OUEST_HAUT;Ouest sommet;POINT;2400;0
+OUEST_J1;Ouest croisement 1;POINT;2308;0
+OUEST_J2;Ouest croisement 2;POINT;2211;0
+OUEST_J3;Ouest croisement 3;POINT;2144;0
+OUEST_J4;Ouest croisement 4;POINT;2072;0
+OUEST_J5;Ouest croisement 5;POINT;1973;0
+OUEST_J6;Ouest croisement 6;POINT;1907;0
+OUEST_J7;Ouest croisement 7;POINT;1822;0
+OUEST_J8;Ouest croisement 8;POINT;1731;0
+OUEST_J9;Ouest croisement 9;POINT;1665;0
+OUEST_J10;Ouest croisement 10;POINT;1584;0
+OUEST_RESTO;Restaurant Ouest;RESTAURANT;1930;0

@@ -1,0 +1,7 @@
+# id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial
+id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial
+L1;Télésiège des Crêtes;B1;C2;TELESIEGE;540;90;OUVERT
+L2;Téléski de la Pointe;C2;C3;TELESKI;300;0;OUVERT
+L3;Navette de la Gare;GARE;B1;TELECABINE;240;60;OUVERT
+L4;Vieux Téléski;X1;X2;TELESKI;400;0;OUVERT
+L5;Téléski du Vallon;IS1;IS2;TELESKI;350;20;OUVERT

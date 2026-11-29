@@ -1,0 +1,7 @@
+# Domaine de cas limites
+nom=Val Perdu
+version_format=1
+vitesse_VERTE=4
+vitesse_BLEUE=6
+vitesse_ROUGE=8
+vitesse_NOIRE=10
