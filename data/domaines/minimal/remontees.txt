@@ -1,0 +1,2 @@
+# id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial;capacite_h
+id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial;capacite_h

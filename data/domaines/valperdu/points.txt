@@ -1,0 +1,16 @@
+# id;nom;type;altitude_m;acces
+id;nom;type;altitude_m;acces
+GARE;Gare du Val;POINT;1400;1
+CAFE;Buvette de la Gare;RESTAURANT;1405;0
+B1;Pied des Crêtes;POINT;1550;0
+C1;Crête Basse;POINT;1800;0
+C2;Crête Haute;POINT;2050;0
+C3;Pointe Noire;POINT;2300;0
+F1;Fond du Ravin;POINT;1500;0
+R1;Replat;POINT;1700;0
+IS1;Vallon Isolé bas;POINT;1600;0
+IS2;Vallon Isolé haut;POINT;1900;0
+X1;Ancienne gare basse;POINT;1450;0
+X2;Ancienne gare haute;POINT;1650;0
+H1;Refuge du Ravin;SALLE_HORS_SAC;1480;0
+T1;Cul-de-sac;POINT;1350;0

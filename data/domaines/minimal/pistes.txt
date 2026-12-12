@@ -1,0 +1,2 @@
+# id;nom;depart;arrivee;niveau;longueur_m;etat_initial
+id;nom;depart;arrivee;niveau;longueur_m;etat_initial

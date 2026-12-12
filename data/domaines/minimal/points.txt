@@ -1,0 +1,3 @@
+# id;nom;type;altitude_m;acces
+id;nom;type;altitude_m;acces
+GARE;Gare unique;POINT;1200;1
