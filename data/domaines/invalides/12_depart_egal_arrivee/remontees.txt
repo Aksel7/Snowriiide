@@ -1,7 +1,7 @@
-# id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial
-id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial
-L1;Grande Cabine;BASE;MI;TELECABINE;420;120;OUVERT
-L2;Les Marmottes;MI;SOMA;TELESIEGE;360;60;OUVERT
-L3;Téléski du Col;COL;COL;TELESKI;300;30;OUVERT
-L4;Télésiège de la Combe;CUL;SOMB;TELESIEGE;400;60;OUVERT
-L5;Téléski du Lac;LAC;MI;TELESKI;240;30;OUVERT
+# id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial;capacite_h
+id;nom;depart;arrivee;type;duree_s;attente_s;etat_initial;capacite_h
+L1;Grande Cabine;BASE;MI;TELECABINE;420;120;OUVERT;2400
+L2;Les Marmottes;MI;SOMA;TELESIEGE;360;60;OUVERT;1800
+L3;Téléski du Col;COL;COL;TELESKI;300;30;OUVERT;900
+L4;Télésiège de la Combe;CUL;SOMB;TELESIEGE;400;60;OUVERT;1800
+L5;Téléski du Lac;LAC;MI;TELESKI;240;30;OUVERT;900
