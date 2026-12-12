@@ -6,18 +6,12 @@ import snowride.modele.*;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Préférences de l'usager : niveaux de pistes et types de remontées autorisés.
- * Par défaut tout est autorisé.
- */
+// ce que l'usager accepte de prendre, tout est autorise au depart
 public class Contraintes {
     private final Set<Niveau> niveaux = EnumSet.allOf(Niveau.class);
     private final Set<TypeRemontee> types = EnumSet.allOf(TypeRemontee.class);
 
-    /**
-     * Limite les niveaux de pistes autorisés.
-     * @throws SaisieInvalideException si aucun niveau n'est autorisé
-     */
+    // renvoie this pour pouvoir enchainer, et refuse une liste vide
     public Contraintes niveaux(Set<Niveau> autorises) throws SaisieInvalideException {
         if (autorises == null || autorises.isEmpty())
             throw new SaisieInvalideException("Il faut autoriser au moins un niveau de piste");
@@ -26,10 +20,6 @@ public class Contraintes {
         return this;
     }
 
-    /**
-     * Limite les types de remontées autorisés.
-     * @throws SaisieInvalideException si aucun type n'est autorisé
-     */
     public Contraintes typesRemontees(Set<TypeRemontee> autorises) throws SaisieInvalideException {
         if (autorises == null || autorises.isEmpty())
             throw new SaisieInvalideException("Il faut autoriser au moins un type de remontée");
@@ -40,7 +30,7 @@ public class Contraintes {
 
     public Set<Niveau> getNiveaux() { return niveaux; }
 
-    /** @return vrai si le segment est ouvert et respecte les préférences */
+    // le segment doit etre ouvert et correspondre aux choix de l'usager
     public boolean autorise(Segment s) {
         if (!s.estOuvert()) return false;
         if (s instanceof Piste) return niveaux.contains(((Piste) s).getNiveau());

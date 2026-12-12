@@ -7,21 +7,17 @@ import snowride.vue.Vue;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Actions d'un gestionnaire : consulter tout le domaine, ouvrir ou fermer un segment,
- * étudier l'accessibilité et l'impact d'une fermeture, analyser la capacité, sauvegarder l'état.
- */
+// menu du gestionnaire : tout voir, ouvrir/fermer, accessibilite, simulation, capacite, sauvegarde
 public class ControleurGestionnaire {
     private final Vue vue;
     private final Domaine domaine;
     private final Path dossier;
     private final Saisies saisies;
 
-    /** @param dossier dossier du domaine (pour sauvegarder etat.txt) */
+    // dossier = la ou on ecrit etat.txt
     public ControleurGestionnaire(Vue vue, Domaine domaine, Path dossier) {
         this.vue = vue;
         this.domaine = domaine;
@@ -29,7 +25,6 @@ public class ControleurGestionnaire {
         this.saisies = new Saisies(vue, domaine);
     }
 
-    /** Boucle du menu gestionnaire. */
     public void lancer() {
         List<String> options = List.of("Consulter tout le domaine", "Ouvrir ou fermer une piste / remontée",
                 "Analyser l'accessibilité", "Étudier les conséquences d'une fermeture (simulation)",
@@ -43,18 +38,19 @@ public class ControleurGestionnaire {
                 case 3: simulerFermeture(); break;
                 case 4: analyserCapacite(); break;
                 case 5: sauvegarder(); break;
-                default: return;
+                default: return;   // Retour ou fin de saisie (-1)
             }
         }
     }
 
+    // le gestionnaire voit tout, meme ce qui est ferme
     public void consulter() {
         vue.afficherPoints(domaine.getPoints());
         vue.afficherSegments("Pistes", domaine.getPistes(), domaine.getVitesses());
         vue.afficherSegments("Remontées", domaine.getRemontees(), domaine.getVitesses());
     }
 
-    /** Inverse l'état du segment choisi (ouvert -> fermé ou fermé -> ouvert). */
+    // ouvert -> ferme et inversement
     public void changerEtat() {
         Segment s = saisies.segment("Piste ou remontée à ouvrir/fermer");
         if (s == null) return;
@@ -76,6 +72,8 @@ public class ControleurGestionnaire {
         if (b == null) return;
         AnalyseCapacite ac = new AnalyseCapacite(domaine);
         vue.afficherCapacite(ac.debitMax(a, b));
+
+        // et si on changeait la capacite d'une remontee ? (le domaine n'est pas modifie)
         String id = vue.lireTexte("Tester une nouvelle capacité pour une remontée ? (identifiant, vide = non)");
         if (id == null || id.isEmpty()) return;
         Segment s;

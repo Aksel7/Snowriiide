@@ -4,16 +4,7 @@ import snowride.modele.*;
 
 import java.util.*;
 
-/**
- * Étude de l'accessibilité du domaine par parcours en largeur (BFS).
- * <p>
- * Source : cours de théorie des graphes ING2 et Cormen et al., chapitre 22.2.
- * <p>
- * Un BFS direct depuis les points d'accès (en suivant les segments sortants) répond à
- * « peut-on y aller ? ». Un BFS inverse (en suivant les segments entrants à l'envers)
- * répond à « peut-on en revenir ? ». Un point est accessible s'il est dans les deux ensembles.
- * Complexité : O(V + A) avec les listes d'adjacence.
- */
+// un point est accessible si on peut y aller depuis une entree et en revenir, donc 2 BFS (aller et retour)
 public class Accessibilite {
     private final Domaine domaine;
 
@@ -21,17 +12,13 @@ public class Accessibilite {
         this.domaine = domaine;
     }
 
-    /** Analyse l'accessibilité avec l'état actuel du domaine. */
     public RapportAccessibilite analyser() {
         Set<Point> atteignables = bfs(true);
         Set<Point> retour = bfs(false);
         return new RapportAccessibilite(atteignables, retour, domaine.getPoints());
     }
 
-    /**
-     * Étudie l'impact de la fermeture d'un segment SANS modifier le domaine :
-     * le segment est fermé le temps du calcul puis remis dans son état d'origine.
-     */
+    // on ferme le segment juste le temps du calcul puis on remet son etat d'avant
     public RapportImpact simulerFermeture(Segment s) {
         RapportAccessibilite avant = analyser();
         Etat etatInitial = s.getEtat();
@@ -40,18 +27,17 @@ public class Accessibilite {
         try {
             apres = analyser();
         } finally {
+            // comme ca on remet l'etat meme si l'analyse plante
             s.setEtat(etatInitial);
         }
         return new RapportImpact(s, avant, apres);
     }
 
-    /**
-     * Parcours en largeur multi-sources depuis les points d'accès.
-     * @param direct vrai : on suit les segments sortants ; faux : on remonte les segments entrants
-     */
+    // direct = on suit les segments dans leur sens (aller), sinon a l'envers (retour)
     private Set<Point> bfs(boolean direct) {
         Set<Point> vus = new HashSet<>();
         Deque<Point> file = new ArrayDeque<>();
+        // on part de tous les points d'acces en meme temps
         for (Point p : domaine.getPointsAcces()) {
             vus.add(p);
             file.add(p);
@@ -62,6 +48,7 @@ public class Accessibilite {
             for (Segment s : voisins) {
                 if (!s.estOuvert()) continue;
                 Point v = direct ? s.getExtremite() : s.getOrigine();
+                // add renvoie faux si deja vu, donc on le remet pas dans la file
                 if (vus.add(v)) file.add(v);
             }
         }

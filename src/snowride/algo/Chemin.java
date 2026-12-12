@@ -4,28 +4,19 @@ import snowride.modele.*;
 
 import java.util.*;
 
-/**
- * Liste ordonnée de segments qui se suivent (l'arrivée de l'un est le départ du suivant).
- * Sert à la fois pour les itinéraires et pour les parcours de glisse.
- */
+// suite de segments bout a bout, sert pour les itineraires et pour les boucles
 public class Chemin {
     private final Point depart;
     private final List<Segment> segments = new ArrayList<>();
+    // les vitesses du domaine pour calculer la duree des pistes
     private final Map<Niveau, Double> vitesses;
 
-    /**
-     * @param depart   point de départ
-     * @param vitesses vitesses du domaine (pour calculer la durée des pistes)
-     */
     public Chemin(Point depart, Map<Niveau, Double> vitesses) {
         this.depart = depart;
         this.vitesses = vitesses;
     }
 
-    /**
-     * Ajoute un segment à la fin du chemin.
-     * @throws IllegalArgumentException si le segment ne part pas de la fin actuelle du chemin
-     */
+    // le segment doit partir de la ou le chemin s'arrete
     public void ajouter(Segment s) {
         if (s.getOrigine() != getArrivee())
             throw new IllegalArgumentException("Le segment " + s.getId() + " ne part pas de "
@@ -35,7 +26,7 @@ public class Chemin {
 
     public Point getDepart() { return depart; }
 
-    /** @return le dernier point du chemin (le départ si le chemin est vide) */
+    // si le chemin est vide on est toujours au depart
     public Point getArrivee() {
         return segments.isEmpty() ? depart : segments.get(segments.size() - 1).getExtremite();
     }
@@ -43,14 +34,14 @@ public class Chemin {
     public List<Segment> getSegments() { return Collections.unmodifiableList(segments); }
     public boolean estVide() { return segments.isEmpty(); }
 
-    /** @return durée totale en minutes */
+    // en minutes, attente des remontees comprise
     public double duree() {
         double d = 0;
         for (Segment s : segments) d += s.duree(vitesses);
         return d;
     }
 
-    /** @return distance totale à ski en mètres */
+    // en metres, les remontees comptent pour 0
     public double longueur() {
         double l = 0;
         for (Segment s : segments) l += s.longueur();
@@ -65,10 +56,9 @@ public class Chemin {
 
     public int nbRemontees() { return segments.size() - nbDescentes(); }
 
-    /** @return la durée d'un segment avec les vitesses du domaine */
     public double dureeSegment(Segment s) { return s.duree(vitesses); }
 
-    /** @return les identifiants des segments, ex. "S1, S3" */
+    // ex : "S1, S3"
     public String identifiants() {
         StringBuilder sb = new StringBuilder();
         for (Segment s : segments) {

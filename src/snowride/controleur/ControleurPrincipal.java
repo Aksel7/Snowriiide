@@ -7,19 +7,21 @@ import snowride.modele.Domaine;
 import snowride.vue.Vue;
 
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.stream.Stream;
 
+// on choisit un domaine puis un profil (usager ou gestionnaire), chacun a son controleur
 public class ControleurPrincipal {
     private final Vue vue;
     private final Path dossierDonnees;
     private Domaine domaine;
-    private Path dossierDomaine;
+    private Path dossierDomaine;      // pour savoir ou sauvegarder etat.txt
 
-    /** @param dossierDonnees dossier qui contient un sous-dossier par domaine */
+    // dossierDonnees contient un sous-dossier par domaine
     public ControleurPrincipal(Vue vue, Path dossierDonnees) {
         this.vue = vue;
         this.dossierDonnees = dossierDonnees;
@@ -27,7 +29,6 @@ public class ControleurPrincipal {
 
     public Domaine getDomaine() { return domaine; }
 
-    /** Boucle principale. */
     public void lancer() {
         vue.afficherTitre("SnowRide – gestion d'un domaine skiable");
         if (!choisirDomaine()) return;
@@ -38,25 +39,27 @@ public class ControleurPrincipal {
                 case 0: new ControleurUsager(vue, domaine).lancer(); break;
                 case 1: new ControleurGestionnaire(vue, domaine, dossierDomaine).lancer(); break;
                 case 2: if (!choisirDomaine()) return; break;
-                default:
+                default:   // Quitter ou fin de saisie
                     vue.afficherMessage("Au revoir.");
                     return;
             }
         }
     }
 
-    /** @return la liste des sous-dossiers qui contiennent un domaine.txt */
+    // un domaine = un sous-dossier qui contient un domaine.txt
     public List<Path> domainesDisponibles() {
         List<Path> res = new ArrayList<>();
-        try (Stream<Path> s = Files.list(dossierDonnees)) {
-            s.filter(p -> Files.isRegularFile(p.resolve("domaine.txt"))).sorted().forEach(res::add);
+        try (DirectoryStream<Path> contenu = Files.newDirectoryStream(dossierDonnees)) {
+            for (Path p : contenu)
+                if (Files.isRegularFile(p.resolve("domaine.txt"))) res.add(p);
         } catch (IOException e) {
             vue.afficherErreur("dossier de données illisible : " + dossierDonnees);
         }
+        Collections.sort(res);   // l'ordre du systeme de fichiers est pas garanti
         return res;
     }
 
-    /** Fait choisir et charge un domaine ; renvoie faux si l'utilisateur abandonne. */
+    // on redemande tant que le chargement rate, renvoie faux si l'utilisateur quitte
     private boolean choisirDomaine() {
         while (true) {
             List<Path> dossiers = domainesDisponibles();
@@ -65,9 +68,10 @@ public class ControleurPrincipal {
             options.add("Autre dossier (saisir le chemin)");
             options.add("Quitter");
             int choix = vue.choisir("Choix du domaine", options);
-            if (choix < 0 || choix == options.size() - 1) return false;
+            if (choix < 0 || choix == options.size() - 1) return false;   // Quitter = derniere option
             Path dossier;
             if (choix == dossiers.size()) {
+                // Autre dossier = juste apres les domaines trouves
                 String t = vue.lireTexte("Chemin du dossier du domaine");
                 if (t == null || t.isEmpty()) continue;
                 dossier = Path.of(t);
@@ -78,7 +82,6 @@ public class ControleurPrincipal {
         }
     }
 
-    /** Charge un domaine et affiche les éventuelles erreurs ; renvoie vrai si réussi. */
     public boolean charger(Path dossier) {
         try {
             domaine = new ChargeurDomaine().charger(dossier);

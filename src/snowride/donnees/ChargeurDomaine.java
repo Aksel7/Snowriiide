@@ -10,37 +10,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * Construit un Domaine à partir d'un dossier de fichiers texte :
- * domaine.txt (clé=valeur), points.txt, pistes.txt, remontees.txt et etat.txt (facultatif).
- * Après la lecture, le domaine est vérifié par ValidateurDomaine puis l'état sauvegardé
- * est appliqué par GestionEtat.
- *
- * <pre>
- * points.txt    : id;nom;type;altitude;acces
- * pistes.txt    : id;nom;depart;arrivee;niveau;longueur;etat
- * remontees.txt : id;nom;depart;arrivee;type;duree;attente;etat;capacite_h
- * etat.txt      : type;id;etat
- * </pre>
- */
+// construit le Domaine a partir d'un dossier (domaine.txt, points.txt, pistes.txt, remontees.txt, etat.txt)
 public class ChargeurDomaine {
 
-    /**
-     * Charge, valide et applique l'état du domaine contenu dans le dossier.
-     *
-     * @throws FormatFichierException       fichier absent ou mal formé
-     * @throws DonneesIncoherentesException données incohérentes
-     */
     public Domaine charger(Path dossier) throws FormatFichierException, DonneesIncoherentesException {
         Domaine d = lireParametres(dossier);
-        lirePoints(dossier, d);
+        lirePoints(dossier, d);        // les points d'abord, les segments en ont besoin
         lirePistes(dossier, d);
         lireRemontees(dossier, d);
+        // on verifie que tout est coherent puis on remet l'etat sauvegarde
         new ValidateurDomaine().valider(d);
         new GestionEtat().appliquer(d, dossier.resolve("etat.txt"));
         return d;
     }
 
+    // domaine.txt en cle=valeur, si le nom manque on prend celui du dossier
     private Domaine lireParametres(Path dossier) throws FormatFichierException {
         Path f = dossier.resolve("domaine.txt");
         String nom = dossier.getFileName().toString();
@@ -51,11 +35,12 @@ public class ChargeurDomaine {
         } catch (IOException e) {
             throw new FormatFichierException("domaine.txt", 0, "lecture impossible");
         }
-        Domaine d = null;
+        // cle du fichier -> niveau de piste
         String[][] cles = {{"vitesseVerte", "VERTE"}, {"vitesseBleu", "BLEUE"}, {"vitesseRouge", "ROUGE"}, {"vitesseNoire", "NOIRE"}};
-        double[] vitesses = new double[4];
+        double[] vitesses = new double[4];   // 0 = pas donnee, on garde la valeur par defaut
         for (int i = 0; i < lignes.size(); i++) {
-            String l = lignes.get(i).replace("﻿", "").trim();
+            // on vire le BOM que le bloc-notes met parfois au debut
+            String l = lignes.get(i).replace("\uFEFF", "").trim();
             if (l.isEmpty() || l.startsWith("#")) continue;
             int egal = l.indexOf('=');
             if (egal < 0) throw new FormatFichierException("domaine.txt", i + 1, "ligne cle=valeur attendue");
@@ -65,12 +50,13 @@ public class ChargeurDomaine {
             for (int k = 0; k < 4; k++)
                 if (cle.equals(cles[k][0])) vitesses[k] = LecteurCsv.reel(val, "domaine.txt", i + 1, cle);
         }
-        d = new Domaine(nom);
+        Domaine d = new Domaine(nom);
         for (int k = 0; k < 4; k++)
             if (vitesses[k] != 0) d.setVitesse(Niveau.valueOf(cles[k][1]), vitesses[k]);
         return d;
     }
 
+    // colonnes : id, nom, type, altitude, acces (OUI/NON)
     private void lirePoints(Path dossier, Domaine d) throws FormatFichierException, DonneesIncoherentesException {
         for (LecteurCsv.Ligne l : LecteurCsv.lire(dossier.resolve("points.txt"), 5, true)) {
             String[] c = l.champs;
@@ -78,6 +64,7 @@ public class ChargeurDomaine {
             boolean acces = c[4].equalsIgnoreCase("OUI") || c[4].equalsIgnoreCase("TRUE");
             if (!acces && !c[4].equalsIgnoreCase("NON") && !c[4].equalsIgnoreCase("FALSE"))
                 throw new FormatFichierException("points.txt", l.numero, "acces doit valoir OUI ou NON");
+            // si c'est un resto, secours... on cree un Batiment
             Point p = Batiment.estTypeBatiment(c[2])
                     ? new Batiment(c[0], c[1], c[2].toUpperCase(), alt, acces)
                     : new Point(c[0], c[1], c[2].toUpperCase(), alt, acces);
@@ -85,6 +72,7 @@ public class ChargeurDomaine {
         }
     }
 
+    // les autres parametres servent juste a faire un message d'erreur precis
     private Point point(Domaine d, String id, String segment, String fichier, int ligne) throws DonneesIncoherentesException {
         Point p = d.getPoint(id);
         if (p == null)
@@ -100,6 +88,7 @@ public class ChargeurDomaine {
         return e;
     }
 
+    // colonnes : id, nom, depart, arrivee, niveau, longueur, etat
     private void lirePistes(Path dossier, Domaine d) throws FormatFichierException, DonneesIncoherentesException {
         for (LecteurCsv.Ligne l : LecteurCsv.lire(dossier.resolve("pistes.txt"), 7, true)) {
             String[] c = l.champs;
@@ -112,6 +101,7 @@ public class ChargeurDomaine {
         }
     }
 
+    // colonnes : id, nom, depart, arrivee, type, duree, attente, etat, capacite par heure
     private void lireRemontees(Path dossier, Domaine d) throws FormatFichierException, DonneesIncoherentesException {
         for (LecteurCsv.Ligne l : LecteurCsv.lire(dossier.resolve("remontees.txt"), 9, true)) {
             String[] c = l.champs;

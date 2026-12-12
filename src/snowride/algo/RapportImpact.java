@@ -5,10 +5,7 @@ import snowride.modele.Segment;
 
 import java.util.*;
 
-/**
- * Conséquences de la fermeture d'un segment : points accessibles avant et après,
- * points perdus.
- */
+// ce que change la fermeture d'un segment (accessibilite avant / apres)
 public class RapportImpact {
     private final Segment segment;
     private final RapportAccessibilite avant;
@@ -24,7 +21,7 @@ public class RapportImpact {
     public RapportAccessibilite getAvant() { return avant; }
     public RapportAccessibilite getApres() { return apres; }
 
-    /** @return points accessibles avant la fermeture qui ne le sont plus après */
+    // accessibles avant mais plus apres
     public Set<Point> getPointsPerdus() {
         Set<Point> res = new LinkedHashSet<>(avant.getAccessibles());
         res.removeAll(apres.getAccessibles());

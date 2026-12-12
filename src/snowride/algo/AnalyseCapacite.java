@@ -4,20 +4,9 @@ import snowride.modele.*;
 
 import java.util.*;
 
-/**
- * Calcul du nombre maximal de skieurs par heure qui peuvent aller d'un point à un autre.
- * <p>
- * Le domaine est vu comme un réseau de transport : les remontées ouvertes sont des arcs
- * limités par leur capacité, les pistes ne sont pas limitées. On calcule un flot maximal
- * avec l'algorithme d'Edmonds-Karp (Ford-Fulkerson avec chemins augmentants trouvés par BFS).
- * <p>
- * Source : Cormen et al., Introduction to Algorithms, chapitre 26.2.
- * Complexité : O(V · A²) ; ici on utilise une matrice de capacités (V²), suffisante pour
- * des domaines de quelques centaines de points.
- * La coupe minimale (théorème flot max / coupe min) donne les remontées qui limitent le débit.
- */
+// debit max de skieurs/h entre deux points = flot max avec Edmonds-Karp, seules les remontees limitent
 public class AnalyseCapacite {
-    /** Capacité utilisée pour une piste (considérée comme illimitée). */
+    // capacite d'une piste, pas vraiment l'infini mais bien plus que n'importe quelle remontee
     private static final long INFINI = 1_000_000_000L;
 
     private final Domaine domaine;
@@ -26,22 +15,18 @@ public class AnalyseCapacite {
         this.domaine = domaine;
     }
 
-    /** Débit maximal avec les capacités actuelles. */
     public RapportCapacite debitMax(Point source, Point puits) {
         return debitMax(source, puits, Collections.emptyMap());
     }
 
-    /**
-     * Débit maximal en remplaçant certaines capacités, sans modifier le domaine
-     * (utile pour étudier une amélioration).
-     *
-     * @param surcharges identifiant de remontée -> nouvelle capacité (skieurs/h)
-     */
+    // surcharges : id de remontee -> capacite a tester a la place, sans modifier le domaine
     public RapportCapacite debitMax(Point source, Point puits, Map<String, Integer> surcharges) {
+        // on numerote les points de 0 a n-1 pour utiliser une matrice
         List<Point> pts = new ArrayList<>(domaine.getPoints());
         Map<Point, Integer> index = new HashMap<>();
         for (int i = 0; i < pts.size(); i++) index.put(pts.get(i), i);
         int n = pts.size();
+        // cap[u][v] = combien de skieurs/h peuvent encore passer de u a v
         long[][] cap = new long[n][n];
 
         for (Segment s : domaine.getSegments()) {
@@ -54,7 +39,8 @@ public class AnalyseCapacite {
             } else {
                 c = INFINI;
             }
-            cap[u][v] = Math.min(INFINI, cap[u][v] + c);   // arcs parallèles : capacités additionnées
+            // plusieurs segments entre les memes points -> on additionne
+            cap[u][v] = Math.min(INFINI, cap[u][v] + c);
         }
 
         int s = index.get(source), t = index.get(puits);
@@ -62,18 +48,20 @@ public class AnalyseCapacite {
         if (s != t) {
             int[] parent = new int[n];
             while (bfs(cap, s, t, parent)) {
+                // le goulot du chemin = la plus petite capacite restante dessus
                 long delta = Long.MAX_VALUE;
                 for (int v = t; v != s; v = parent[v]) delta = Math.min(delta, cap[parent[v]][v]);
+                // on fait passer delta, et on ajoute l'arc retour pour pouvoir annuler plus tard
                 for (int v = t; v != s; v = parent[v]) {
                     cap[parent[v]][v] -= delta;
                     cap[v][parent[v]] += delta;
                 }
                 debit += delta;
-                if (debit >= INFINI) break;   // aucune remontée ne limite (ex. que des pistes)
+                if (debit >= INFINI) break;   // que des pistes, pas de limite
             }
         }
 
-        // coupe minimale : points encore atteignables depuis la source dans le graphe résiduel
+        // coupe min : les remontees qui sortent de la zone encore atteignable depuis la source
         boolean[] cote = new boolean[n];
         Deque<Integer> file = new ArrayDeque<>();
         file.add(s);
@@ -91,9 +79,9 @@ public class AnalyseCapacite {
         return new RapportCapacite(source, puits, debit, coupe);
     }
 
-    /** BFS dans le graphe résiduel ; remplit parent et renvoie vrai si t est atteint. */
+    // cherche un chemin de s a t ou il reste de la place, parent[v] = d'ou on arrive en v
     private boolean bfs(long[][] cap, int s, int t, int[] parent) {
-        Arrays.fill(parent, -1);
+        Arrays.fill(parent, -1);   // -1 = pas encore visite
         parent[s] = s;
         Deque<Integer> file = new ArrayDeque<>();
         file.add(s);

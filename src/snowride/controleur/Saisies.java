@@ -7,10 +7,7 @@ import snowride.vue.Vue;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Lectures guidées communes aux contrôleurs : on redemande tant que la saisie est invalide.
- * Une saisie vide annule l'action (null est renvoyé).
- */
+// saisies communes aux controleurs : on redemande tant que c'est pas bon, et vide = annuler (null)
 class Saisies {
     private final Vue vue;
     private final Domaine domaine;
@@ -20,7 +17,6 @@ class Saisies {
         this.domaine = domaine;
     }
 
-    /** @return le point saisi, ou null si l'utilisateur annule */
     Point point(String question) {
         while (true) {
             String t = vue.lireTexte(question + " (identifiant, vide pour annuler)");
@@ -28,12 +24,12 @@ class Saisies {
             try {
                 return domaine.trouverPoint(t);
             } catch (SaisieInvalideException e) {
+                // on lui donne la liste pour l'aider
                 vue.afficherErreur(e.getMessage() + ". Points possibles : " + listePoints());
             }
         }
     }
 
-    /** @return le segment saisi, ou null si l'utilisateur annule */
     Segment segment(String question) {
         while (true) {
             String t = vue.lireTexte(question + " (identifiant, vide pour annuler)");
@@ -46,7 +42,7 @@ class Saisies {
         }
     }
 
-    /** @return le nombre saisi (>= min), ou null si l'utilisateur annule */
+    // nombre >= min, on accepte 2,5 comme 2.5
     Double nombre(String question, double min) {
         while (true) {
             String t = vue.lireTexte(question);
@@ -61,10 +57,7 @@ class Saisies {
         }
     }
 
-    /**
-     * Lit une liste de niveaux séparés par des virgules (ex. "VERTE,BLEUE").
-     * @throws SaisieInvalideException si un niveau est inconnu ou si la liste est vide
-     */
+    // "VERTE,BLEUE" -> ensemble de niveaux, separateur virgule, point-virgule ou espace
     static Set<Niveau> niveaux(String texte) throws SaisieInvalideException {
         Set<Niveau> res = EnumSet.noneOf(Niveau.class);
         for (String morceau : texte.split("[,; ]+")) {

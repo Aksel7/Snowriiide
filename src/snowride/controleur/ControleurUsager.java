@@ -8,10 +8,7 @@ import snowride.vue.Vue;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Actions d'un usager depuis une borne : consulter ce qui est ouvert,
- * chercher un itinéraire ou un parcours de glisse.
- */
+// menu de la borne pour les skieurs : voir ce qui est ouvert, itineraire, parcours de glisse
 public class ControleurUsager {
     private final Vue vue;
     private final Domaine domaine;
@@ -23,7 +20,6 @@ public class ControleurUsager {
         this.saisies = new Saisies(vue, domaine);
     }
 
-    /** Boucle du menu usager. */
     public void lancer() {
         List<String> options = List.of("Consulter les pistes et remontées ouvertes", "Rechercher un itinéraire",
                 "Rechercher un parcours de glisse", "Retour");
@@ -33,12 +29,12 @@ public class ControleurUsager {
                 case 0: consulter(); break;
                 case 1: rechercherItineraire(); break;
                 case 2: rechercherParcours(); break;
-                default: return;
+                default: return;   // Retour ou fin de saisie (-1)
             }
         }
     }
 
-    /** Affiche uniquement les pistes et remontées ouvertes. */
+    // l'usager voit que ce qui est ouvert
     public void consulter() {
         List<Segment> pistes = new ArrayList<>(), remontees = new ArrayList<>();
         for (Piste p : domaine.getPistes()) if (p.estOuvert()) pistes.add(p);
@@ -47,7 +43,7 @@ public class ControleurUsager {
         vue.afficherSegments("Remontées ouvertes", remontees, domaine.getVitesses());
     }
 
-    /** Demande les préférences de niveau ; renvoie null si la saisie est invalide ou annulée. */
+    // vide = tous les niveaux, null si la saisie est pas valable
     private Contraintes lireContraintes() {
         String t = vue.lireTexte("Niveaux autorisés (ex : VERTE,BLEUE ; vide = tous)");
         Contraintes c = new Contraintes();
@@ -60,7 +56,6 @@ public class ControleurUsager {
         }
     }
 
-    /** Recherche du meilleur itinéraire entre deux points selon un critère. */
     public void rechercherItineraire() {
         Point dep = saisies.point("Point de départ");
         if (dep == null) return;
@@ -70,7 +65,7 @@ public class ControleurUsager {
         for (Critere c : Critere.values()) libelles.add("Minimiser " + c.getLibelle());
         int choix = vue.choisir("Critère", libelles);
         if (choix < 0) return;
-        Critere critere = Critere.values()[choix];
+        Critere critere = Critere.values()[choix];   // meme ordre que le menu
         Contraintes contraintes = lireContraintes();
         if (contraintes == null) return;
 
@@ -83,7 +78,6 @@ public class ControleurUsager {
                     + " (" + critere.getLibelle() + ")", c);
     }
 
-    /** Recherche d'un parcours qui revient à son point de départ. */
     public void rechercherParcours() {
         Point dep = saisies.point("Point de départ et d'arrivée");
         if (dep == null) return;
@@ -100,6 +94,7 @@ public class ControleurUsager {
             vue.afficherMessage("Aucun parcours ne respecte ces contraintes.");
         else
             vue.afficherChemin("Parcours de glisse depuis " + dep.getId(), c);
+        // si la recherche a ete coupee le resultat est peut-etre pas le meilleur
         if (rp.limiteAtteinte())
             vue.afficherMessage("(recherche arrêtée avant la fin : domaine trop grand, résultat non garanti optimal)");
     }

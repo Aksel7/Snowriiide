@@ -5,12 +5,12 @@ import snowride.modele.Remontee;
 
 import java.util.List;
 
-/** Résultat d'un calcul de débit maximal entre deux points. */
+// resultat du calcul de debit max (AnalyseCapacite)
 public class RapportCapacite {
     private final Point source;
     private final Point puits;
-    private final long debit;
-    private final List<Remontee> coupe;
+    private final long debit;            // skieurs par heure
+    private final List<Remontee> coupe;  // les remontees qui limitent le debit
 
     public RapportCapacite(Point source, Point puits, long debit, List<Remontee> coupe) {
         this.source = source;
@@ -20,11 +20,10 @@ public class RapportCapacite {
     }
 
     public Point getSource() { return source; }
+
     public Point getPuits() { return puits; }
 
-    /** @return débit maximal en skieurs par heure */
     public long getDebit() { return debit; }
 
-    /** @return remontées de la coupe minimale : ce sont elles qui limitent le débit */
     public List<Remontee> getCoupe() { return coupe; }
 }

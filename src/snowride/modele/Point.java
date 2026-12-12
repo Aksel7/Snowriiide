@@ -1,22 +1,13 @@
 package snowride.modele;
 
-/**
- * Sommet du graphe : départ ou arrivée de piste ou de remontée, jonction, point d'accès.
- */
+// un sommet du graphe (haut/bas de piste, gare, jonction, entree du domaine...)
 public class Point {
     private final String id;
     private final String nom;
-    private final String type;
+    private final String type;      // juste pour l'affichage
     private final int altitude;
-    private final boolean acces;
+    private final boolean acces;    // vrai si on peut rentrer dans le domaine par la
 
-    /**
-     * @param id       identifiant unique (ex. "P1")
-     * @param nom      nom affiché
-     * @param type     type libre (STATION, JONCTION, SOMMET...)
-     * @param altitude altitude en mètres
-     * @param acces    vrai si c'est un point d'accès au domaine
-     */
     public Point(String id, String nom, String type, int altitude, boolean acces) {
         this.id = id;
         this.nom = nom;

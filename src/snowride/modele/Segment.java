@@ -1,14 +1,12 @@
 package snowride.modele;
 
-/**
- * Arc du graphe orienté : une piste ou une remontée entre deux points.
- */
+// un arc du graphe (piste ou remontee), toujours dans un seul sens
 public abstract class Segment {
     private final String id;
     private final String nom;
     private final Point origine;
     private final Point extremite;
-    private Etat etat;
+    private Etat etat;   // peut changer pendant l'execution
 
     protected Segment(String id, String nom, Point origine, Point extremite, Etat etat) {
         this.id = id;
@@ -28,16 +26,14 @@ public abstract class Segment {
     public void fermer() { etat = Etat.FERME; }
     public void setEtat(Etat etat) { this.etat = etat; }
 
-    /** @param vitesses vitesses du domaine (m/min) par niveau, utilisées par les pistes */
+    // temps de parcours en minutes, chaque sous-classe le calcule a sa facon
     public abstract double duree(java.util.Map<Niveau, Double> vitesses);
 
-    /** @return longueur en mètres (0 pour une remontée, on ne compte que la glisse) */
+    // distance skiee en metres (0 pour une remontee)
     public abstract double longueur();
 
-    /** @return vrai pour une remontée */
     public abstract boolean estRemontee();
 
-    /** @return description courte pour l'affichage */
     public abstract String description();
 
     @Override

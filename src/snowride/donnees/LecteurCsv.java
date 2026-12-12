@@ -9,16 +9,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Lecture des fichiers CSV du projet : séparateur « ; », UTF-8, première ligne = en-tête.
- * Les lignes vides et les lignes commençant par # sont ignorées, les espaces autour
- * des champs sont supprimés.
- */
+// lecture des csv du projet : separateur ";", en UTF-8, 1ere ligne = en-tete, # = commentaire
 class LecteurCsv {
 
-    /** Une ligne de données avec son numéro dans le fichier (pour les messages d'erreur). */
     static class Ligne {
-        final int numero;
+        final int numero;        // pour pouvoir citer la ligne dans les erreurs
         final String[] champs;
 
         Ligne(int numero, String[] champs) {
@@ -27,14 +22,7 @@ class LecteurCsv {
         }
     }
 
-    /**
-     * Lit un fichier CSV et vérifie le nombre de colonnes de chaque ligne.
-     *
-     * @param chemin       fichier à lire
-     * @param nbColonnes   nombre de colonnes attendu
-     * @param obligatoire  si faux, un fichier absent donne une liste vide
-     * @throws FormatFichierException si le fichier est absent (et obligatoire) ou mal formé
-     */
+    // si le fichier est pas obligatoire et qu'il existe pas on renvoie une liste vide
     static List<Ligne> lire(Path chemin, int nbColonnes, boolean obligatoire) throws FormatFichierException {
         String nom = chemin.getFileName().toString();
         List<Ligne> res = new ArrayList<>();
@@ -48,20 +36,21 @@ class LecteurCsv {
         } catch (IOException e) {
             throw new FormatFichierException(nom, 0, "lecture impossible (" + e.getMessage() + ")");
         }
-        for (int i = 1; i < lignes.size(); i++) {          // i = 0 : en-tête
-            String l = lignes.get(i).replace("﻿", "").trim();
+        for (int i = 1; i < lignes.size(); i++) {          // on saute l'en-tete
+            String l = lignes.get(i).replace("\uFEFF", "").trim();
             if (l.isEmpty() || l.startsWith("#")) continue;
+            // le -1 garde les colonnes vides a la fin ("a;b;" fait bien 3 colonnes)
             String[] champs = l.split(";", -1);
             for (int k = 0; k < champs.length; k++) champs[k] = champs[k].trim();
             if (champs.length != nbColonnes)
                 throw new FormatFichierException(nom, i + 1,
                         nbColonnes + " colonnes attendues, " + champs.length + " trouvées");
-            res.add(new Ligne(i + 1, champs));
+            res.add(new Ligne(i + 1, champs));   // +1 pour compter les lignes a partir de 1
         }
         return res;
     }
 
-    /** Convertit un champ en nombre réel, avec un message clair en cas d'erreur. */
+    // accepte 2,5 et 2.5
     static double reel(String texte, String fichier, int ligne, String colonne) throws FormatFichierException {
         try {
             return Double.parseDouble(texte.replace(',', '.'));
@@ -70,7 +59,6 @@ class LecteurCsv {
         }
     }
 
-    /** Convertit un champ en entier, avec un message clair en cas d'erreur. */
     static int entier(String texte, String fichier, int ligne, String colonne) throws FormatFichierException {
         try {
             return Integer.parseInt(texte);

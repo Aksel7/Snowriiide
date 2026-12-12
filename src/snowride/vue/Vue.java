@@ -7,23 +7,16 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Interface de la vue (patron MVC). Les contrôleurs ne connaissent que cette interface :
- * on peut remplacer la console par une interface graphique sans modifier le modèle
- * ni les contrôleurs.
- */
+// la vue du MVC, les controleurs passent que par la donc on pourrait faire une autre interface facilement
 public interface Vue {
     void afficherTitre(String titre);
     void afficherMessage(String message);
     void afficherErreur(String message);
 
-    /**
-     * Affiche une liste d'options numérotées à partir de 1 et renvoie l'option choisie.
-     * @return l'indice choisi (0 pour la première option), ou -1 si la saisie est terminée
-     */
+    // renvoie l'indice choisi (a partir de 0), ou -1 si plus rien a lire
     int choisir(String titre, List<String> options);
 
-    /** @return le texte saisi, ou null si la saisie est terminée */
+    // null si plus rien a lire
     String lireTexte(String question);
 
     void afficherPoints(Collection<Point> points);

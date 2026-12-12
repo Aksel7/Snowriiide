@@ -11,23 +11,18 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Lecture et écriture de etat.txt, qui garde les ouvertures et fermetures
- * décidées par les gestionnaires (format : type;id;etat, type = PISTE ou REMONTEE).
- */
+// etat.txt garde les ouvertures/fermetures du gestionnaire entre deux lancements (type;id;etat)
 public class GestionEtat {
 
-    /**
-     * Applique au domaine l'état enregistré dans le fichier (rien si le fichier n'existe pas).
-     * @throws DonneesIncoherentesException si une ligne cite un segment inconnu ou un état invalide
-     */
+    // si le fichier existe pas on garde juste les etats de pistes.txt et remontees.txt
     public void appliquer(Domaine d, Path fichier) throws FormatFichierException, DonneesIncoherentesException {
         for (LecteurCsv.Ligne l : LecteurCsv.lire(fichier, 3, false)) {
-            String[] c = l.champs;
+            String[] c = l.champs;   // type, id, etat
             Segment s = null;
             for (Segment x : d.getSegments()) if (x.getId().equals(c[1])) s = x;
             if (s == null)
                 throw new DonneesIncoherentesException("etat.txt, ligne " + l.numero + " : segment inconnu " + c[1]);
+            // on verifie que le type ecrit correspond bien au segment
             boolean typeOk = c[0].equalsIgnoreCase("PISTE") ? s instanceof Piste
                     : c[0].equalsIgnoreCase("REMONTEE") && s instanceof Remontee;
             if (!typeOk)
@@ -39,7 +34,7 @@ public class GestionEtat {
         }
     }
 
-    /** Écrit l'état de tous les segments dans le fichier (remplace son contenu). */
+    // on reecrit tout le fichier a chaque fois
     public void sauvegarder(Domaine d, Path fichier) throws IOException {
         List<String> lignes = new ArrayList<>();
         lignes.add("type;id;etat");

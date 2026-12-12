@@ -4,18 +4,7 @@ import snowride.modele.*;
 
 import java.util.*;
 
-/**
- * Recherche d'itinéraire par l'algorithme de Dijkstra.
- * <p>
- * Source : cours de théorie des graphes ING2 (J. Palasi) et Cormen et al.,
- * Introduction to Algorithms, chapitre 24.3.
- * <p>
- * Tous les poids sont positifs ou nuls, donc Dijkstra est exact. Le même code sert aux trois
- * critères : seule la fonction de poids change. En cas d'égalité sur le critère principal,
- * on garde le chemin le plus rapide (comparaison lexicographique du couple (critère, durée)).
- * <p>
- * Complexité avec listes d'adjacence et file de priorité (tas binaire) : O((V + A) log V).
- */
+// Dijkstra, meme code pour les 3 criteres (seul le poids change), a egalite on prend le plus rapide
 public class PlusCourtChemin {
     private final Domaine domaine;
 
@@ -23,7 +12,7 @@ public class PlusCourtChemin {
         this.domaine = domaine;
     }
 
-    /** Élément de la file de priorité : un point avec son coût (principal, secondaire). */
+    // element de la file : le point, son cout et sa duree (pour departager)
     private static class Noeud {
         final Point point;
         final double cout;
@@ -36,34 +25,33 @@ public class PlusCourtChemin {
         }
     }
 
+    // tolerance pour comparer des doubles
     private static final double EPS = 1e-9;
 
-    /** @return vrai si (c1, d1) est strictement meilleur que (c2, d2) */
+    // plus petit cout d'abord, puis plus petite duree
+    private static class ComparateurNoeuds implements Comparator<Noeud> {
+        @Override
+        public int compare(Noeud a, Noeud b) {
+            if (Math.abs(a.cout - b.cout) > EPS) return Double.compare(a.cout, b.cout);
+            return Double.compare(a.duree, b.duree);
+        }
+    }
+
+    // vrai si (c1, d1) est strictement mieux que (c2, d2)
     private static boolean meilleur(double c1, double d1, double c2, double d2) {
         if (c1 < c2 - EPS) return true;
         if (c1 > c2 + EPS) return false;
         return d1 < d2 - EPS;
     }
 
-    /**
-     * Cherche le meilleur itinéraire entre deux points.
-     *
-     * @param depart      point de départ
-     * @param arrivee     point d'arrivée
-     * @param critere     critère à minimiser
-     * @param contraintes segments autorisés (seuls les segments ouverts sont utilisés)
-     * @return le chemin trouvé, un chemin vide si depart == arrivee, ou null si aucun chemin n'existe
-     */
+    // renvoie un chemin vide si depart == arrivee, et null si on peut pas y aller
     public Chemin rechercher(Point depart, Point arrivee, Critere critere, Contraintes contraintes) {
         Map<Niveau, Double> vitesses = domaine.getVitesses();
-        Map<Point, Double> cout = new HashMap<>();
-        Map<Point, Double> duree = new HashMap<>();
-        Map<Point, Segment> precedent = new HashMap<>();
-        Set<Point> traites = new HashSet<>();
-        PriorityQueue<Noeud> file = new PriorityQueue<>((a, b) -> {
-            if (Math.abs(a.cout - b.cout) > EPS) return Double.compare(a.cout, b.cout);
-            return Double.compare(a.duree, b.duree);
-        });
+        Map<Point, Double> cout = new HashMap<>();          // meilleur cout connu
+        Map<Point, Double> duree = new HashMap<>();         // duree qui va avec
+        Map<Point, Segment> precedent = new HashMap<>();    // pour reconstruire le chemin
+        Set<Point> traites = new HashSet<>();               // cout definitif
+        PriorityQueue<Noeud> file = new PriorityQueue<>(new ComparateurNoeuds());
 
         cout.put(depart, 0.0);
         duree.put(depart, 0.0);
@@ -71,7 +59,8 @@ public class PlusCourtChemin {
 
         while (!file.isEmpty()) {
             Noeud n = file.poll();
-            if (traites.contains(n.point)) continue;   // entrée périmée de la file
+            // un point peut etre plusieurs fois dans la file, seule la 1ere sortie compte
+            if (traites.contains(n.point)) continue;
             traites.add(n.point);
             if (n.point == arrivee) break;
             for (Segment s : domaine.getSortants(n.point)) {
@@ -80,6 +69,7 @@ public class PlusCourtChemin {
                 if (traites.contains(v)) continue;
                 double c = n.cout + critere.poids(s, vitesses);
                 double d = n.duree + s.duree(vitesses);
+                // relachement : on garde si c'est mieux que ce qu'on avait
                 if (!cout.containsKey(v) || meilleur(c, d, cout.get(v), duree.get(v))) {
                     cout.put(v, c);
                     duree.put(v, d);
@@ -90,7 +80,7 @@ public class PlusCourtChemin {
         }
 
         if (!traites.contains(arrivee)) return null;
-        // reconstruction du chemin en remontant les prédécesseurs
+        // on remonte depuis l'arrivee jusqu'au depart avec les precedents
         LinkedList<Segment> liste = new LinkedList<>();
         Point p = arrivee;
         while (p != depart) {
@@ -103,7 +93,6 @@ public class PlusCourtChemin {
         return chemin;
     }
 
-    /** Recherche sans contrainte particulière (tous les segments ouverts). */
     public Chemin rechercher(Point depart, Point arrivee, Critere critere) {
         return rechercher(depart, arrivee, critere, new Contraintes());
     }

@@ -10,18 +10,18 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/**
- * Vue en mode console : seule classe du programme qui lit le clavier et écrit à l'écran.
- */
+// affichage console, c'est la seule classe qui lit le clavier et ecrit a l'ecran
 public class VueConsole implements Vue {
     private final BufferedReader entree;
     private final PrintStream sortie;
 
+    // en UTF-8 pour que les accents passent bien
     public VueConsole() {
         this(new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)),
                 new PrintStream(System.out, true, StandardCharsets.UTF_8));
     }
 
+    // pratique pour les tests
     public VueConsole(BufferedReader entree, PrintStream sortie) {
         this.entree = entree;
         this.sortie = sortie;
@@ -35,6 +35,7 @@ public class VueConsole implements Vue {
         }
     }
 
+    // "12 min" si c'est presque entier, sinon "3,5 min"
     private static String min(double minutes) {
         long arrondi = Math.round(minutes);
         if (Math.abs(minutes - arrondi) < 0.05) return arrondi + " min";
@@ -55,6 +56,7 @@ public class VueConsole implements Vue {
 
     @Override
     public int choisir(String titre, List<String> options) {
+        // on repose la question tant que c'est pas un numero valable
         while (true) {
             afficherTitre(titre);
             for (int i = 0; i < options.size(); i++) sortie.println("  " + (i + 1) + ". " + options.get(i));
@@ -65,8 +67,9 @@ public class VueConsole implements Vue {
             l = l.trim();
             try {
                 int n = Integer.parseInt(l);
-                if (n >= 1 && n <= options.size()) return n - 1;
+                if (n >= 1 && n <= options.size()) return n - 1;   // l'utilisateur compte a partir de 1
             } catch (NumberFormatException ignored) {
+                // pas un nombre, on affiche l'erreur en dessous
             }
             afficherErreur("choix invalide (\"" + l + "\"), entrez un numéro entre 1 et " + options.size());
         }
@@ -83,6 +86,7 @@ public class VueConsole implements Vue {
     @Override
     public void afficherPoints(Collection<Point> points) {
         sortie.println("Points :");
+        // les %-4s, %-24s... servent a aligner les colonnes
         for (Point p : points)
             sortie.printf("  %-4s %-24s %-12s %5d m%s%n", p.getId(), p.getNom(), p.getType(), p.getAltitude(),
                     p.estAcces() ? "  [accès]" : "");
@@ -104,6 +108,7 @@ public class VueConsole implements Vue {
             sortie.println("Départ et arrivée identiques : aucun déplacement.");
             return;
         }
+        // une ligne par etape puis le total
         int i = 1;
         for (Segment s : c.getSegments()) {
             sortie.printf("  %d. %-4s %-24s %s -> %s  (%s, %s)%n", i++, s.getId(), s.getNom(), s.getOrigine().getId(),
@@ -140,6 +145,7 @@ public class VueConsole implements Vue {
     @Override
     public void afficherCapacite(RapportCapacite r) {
         afficherTitre("Débit maximal de " + r.getSource().getId() + " à " + r.getPuits().getId());
+        // 1 milliard = l'infini des pistes dans AnalyseCapacite, donc aucune remontee ne limite
         if (r.getDebit() >= 1_000_000_000L) {
             sortie.println("Aucune remontée ne limite ce trajet (débit non limité).");
             return;

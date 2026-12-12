@@ -1,9 +1,6 @@
 package snowride.exceptions;
 
-/**
- * Levée quand les données sont bien formées mais incohérentes
- * (identifiant dupliqué, référence vers un point inexistant, valeur impossible...).
- */
+// fichier bien ecrit mais contenu qui a pas de sens (id en double, point inconnu, longueur negative...)
 public class DonneesIncoherentesException extends Exception {
     public DonneesIncoherentesException(String message) {
         super(message);

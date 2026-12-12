@@ -2,18 +2,13 @@ package snowride.modele;
 
 import java.util.Map;
 
-/** Remontée mécanique : segment montant avec une durée, une attente et une capacité. */
+// une remontee va de la gare du bas a celle du haut, durees en minutes et capacite en skieurs/h
 public class Remontee extends Segment {
     private final TypeRemontee type;
     private final double dureeTrajet;
     private final double attente;
-    private int capacite;
+    private int capacite;   // pas final car le gestionnaire peut la changer
 
-    /**
-     * @param dureeTrajet durée du trajet en minutes
-     * @param attente     attente moyenne en minutes
-     * @param capacite    capacité en skieurs par heure
-     */
     public Remontee(String id, String nom, Point depart, Point arrivee, TypeRemontee type,
                     double dureeTrajet, double attente, Etat etat, int capacite) {
         super(id, nom, depart, arrivee, etat);
@@ -29,12 +24,13 @@ public class Remontee extends Segment {
     public int getCapacite() { return capacite; }
     public void setCapacite(int capacite) { this.capacite = capacite; }
 
-    /** Durée en minutes = trajet + attente. */
+    // attente + trajet, les vitesses servent pas pour une remontee
     @Override
     public double duree(Map<Niveau, Double> vitesses) {
         return dureeTrajet + attente;
     }
 
+    // on compte pas la remontee dans la distance skiee
     @Override
     public double longueur() { return 0; }
 

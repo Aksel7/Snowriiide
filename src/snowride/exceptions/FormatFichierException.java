@@ -1,19 +1,12 @@
 package snowride.exceptions;
 
-/**
- * Levée quand un fichier de données est absent ou mal formé
- * (mauvais nombre de colonnes, nombre illisible...).
- */
+// fichier manquant ou mal ecrit (mauvais nb de colonnes, texte au lieu d'un nombre...)
 public class FormatFichierException extends Exception {
     private final String fichier;
-    private final int ligne;
+    private final int ligne;   // 0 si c'est le fichier entier qui pose probleme
 
-    /**
-     * @param fichier nom du fichier concerné
-     * @param ligne   numéro de ligne (1 = en-tête), 0 si l'erreur concerne le fichier entier
-     * @param message description de l'erreur
-     */
     public FormatFichierException(String fichier, int ligne, String message) {
+        // ex : "pistes.txt, ligne 4 : 7 colonnes attendues, 6 trouvées"
         super(fichier + (ligne > 0 ? ", ligne " + ligne : "") + " : " + message);
         this.fichier = fichier;
         this.ligne = ligne;
