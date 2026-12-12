@@ -4,7 +4,6 @@ import snowride.model.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Vue en mode console. C'est la seule classe du programme qui lit le clavier et écrit à l'écran.
@@ -60,7 +59,7 @@ public class VueConsole implements Vue {
             String l = entree.readLine();
             if (l == null) throw new FinDeSaisieException();
             if (echo) sortie.println(l);
-            return l.strip();
+            return l.trim();
         } catch (IOException e) {
             throw new FinDeSaisieException();
         }
@@ -123,12 +122,17 @@ public class VueConsole implements Vue {
         afficherTitre("Domaine " + d.getNom());
         sortie.println("Points (" + d.nbPoints() + ") :");
         for (Point p : d.getPoints()) {
-            String type = p instanceof Batiment ? ((Batiment) p).getTypeBatiment().toString() : "POINT";
+            String type = "POINT";
+            if (p instanceof Batiment) type = ((Batiment) p).getTypeBatiment().toString();
             sortie.printf("  %-8s %-28s %5d m  %-14s%s%n", p.getId(), p.getNom(), p.getAltitude(), type,
                     p.estAcces() ? "  [point d'accès]" : "");
         }
-        List<Segment> pistes = new ArrayList<>(), remontees = new ArrayList<>();
-        for (Segment s : d.getSegments()) (s.estPiste() ? pistes : remontees).add(s);
+        List<Segment> pistes = new ArrayList<Segment>();
+        List<Segment> remontees = new ArrayList<Segment>();
+        for (Segment s : d.getSegments()) {
+            if (s.estPiste()) pistes.add(s);
+            else remontees.add(s);
+        }
         afficherSegments("Pistes", pistes);
         afficherSegments("Remontées", remontees);
     }
@@ -171,8 +175,9 @@ public class VueConsole implements Vue {
         int i = 1;
         for (Etape e : c.getEtapes()) {
             Segment s = e.getSegment();
-            String quoi = s instanceof Piste ? "Piste " + ((Piste) s).getNiveau()
-                    : "Remontée " + ((Remontee) s).getType();
+            String quoi;
+            if (s instanceof Piste) quoi = "Piste " + ((Piste) s).getNiveau();
+            else quoi = "Remontée " + ((Remontee) s).getType();
             sortie.printf("  %2d. %-18s %-5s %-26s %s → %s   +%s   (cumul %s, %d m)%n", i++, quoi, s.getId(),
                     s.getNom(), s.getOrigine().getId(), s.getExtremite().getId(), duree(s.duree()),
                     duree(e.getDureeCumulee()), e.getLongueurCumulee());
@@ -189,8 +194,7 @@ public class VueConsole implements Vue {
         afficherTitre(titre);
         sortie.println("  Points inaccessibles depuis un point d'accès : " + ids(r.getPointsInaccessibles()));
         sortie.println("  Points atteignables mais sans retour possible : " + ids(r.getPointsSansRetour()));
-        sortie.println("  Segments inutilisables : " + r.getSegmentsInutilisables().stream()
-                .map(Segment::getId).sorted().collect(Collectors.toList()));
+        sortie.println("  Segments inutilisables : " + idsSegments(r.getSegmentsInutilisables()));
         sortie.println("  Zones (groupes de points reliés) : " + r.getZones().size());
         if (r.getPointsInaccessibles().isEmpty() && r.getPointsSansRetour().isEmpty()
                 && r.getSegmentsInutilisables().isEmpty())
@@ -209,8 +213,9 @@ public class VueConsole implements Vue {
             return;
         }
         sortie.println("  Débit maximal : " + r.getDebit() + " skieurs/h");
-        sortie.println("  Goulots d'étranglement (coupe minimale) : " + r.getGoulots().stream()
-                .map(x -> x.getId() + " (" + x.getCapacite() + "/h)").collect(Collectors.toList()));
+        List<String> goulots = new ArrayList<String>();
+        for (Remontee g : r.getGoulots()) goulots.add(g.getId() + " (" + g.getCapacite() + "/h)");
+        sortie.println("  Goulots d'étranglement (coupe minimale) : " + goulots);
         sortie.println("  Flux par remontée :");
         for (Map.Entry<Remontee, Long> e : r.getFluxParRemontee().entrySet())
             sortie.printf("    %-5s %-26s %6d / %d skieurs/h%n", e.getKey().getId(), e.getKey().getNom(),
@@ -246,7 +251,19 @@ public class VueConsole implements Vue {
         return String.format("%d s (%d min %02d)", s, s / 60, s % 60);
     }
 
-    private static List<String> ids(Collection<Point> ps) {
-        return ps.stream().map(Point::getId).sorted().collect(Collectors.toList());
+    /** Identifiants des points, triés par ordre alphabétique. */
+    private static List<String> ids(Collection<Point> points) {
+        List<String> ids = new ArrayList<String>();
+        for (Point p : points) ids.add(p.getId());
+        Collections.sort(ids);
+        return ids;
+    }
+
+    /** Identifiants des segments, triés par ordre alphabétique. */
+    private static List<String> idsSegments(Collection<Segment> segments) {
+        List<String> ids = new ArrayList<String>();
+        for (Segment s : segments) ids.add(s.getId());
+        Collections.sort(ids);
+        return ids;
     }
 }

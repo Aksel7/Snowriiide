@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import snowride.io.*;
 import snowride.model.*;
 
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -32,7 +33,11 @@ class ChargementTest {
         Domaine d = Donnees.charger("valperdu");
         assertFalse(s(d, "L2").estOuvert());
         // les autres gardent leur état initial : seule P5 est déjà FERME dans pistes.txt
-        assertEquals(List.of("L2", "P5"), idsS(d.getSegments().stream().filter(x -> !x.estOuvert()).toList()));
+        List<Segment> fermes = new ArrayList<Segment>();
+        for (Segment x : d.getSegments()) {
+            if (!x.estOuvert()) fermes.add(x);
+        }
+        assertEquals(List.of("L2", "P5"), idsS(fermes));
     }
 
     @Test @DisplayName("TC-03 ★ Fichier absent")
@@ -100,9 +105,12 @@ class ChargementTest {
 
     @Test @DisplayName("Tous les dossiers invalides sont refusés")
     void invalides() throws Exception {
-        try (var s = Files.list(DATA.resolve("invalides"))) {
-            for (Path p : s.toList())
-                assertThrows(Exception.class, () -> new ChargeurDomaine().charger(p), p.toString());
+        File[] dossiers = DATA.resolve("invalides").toFile().listFiles();
+        assertNotNull(dossiers);
+        assertEquals(12, dossiers.length);
+        for (File f : dossiers) {
+            Path p = f.toPath();
+            assertThrows(Exception.class, () -> new ChargeurDomaine().charger(p), p.toString());
         }
     }
 

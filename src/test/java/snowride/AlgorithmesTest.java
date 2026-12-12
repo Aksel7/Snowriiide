@@ -164,8 +164,10 @@ class AlgorithmesTest {
         c2.setParcoursVarie(true);
         Parcours pa = rp.chercher(d, p(d, "BASE"), c2, true);
         assertNotNull(pa);
-        List<String> pistes = pa.getEtapes().stream().map(Etape::getSegment).filter(Segment::estPiste)
-                .map(Segment::getId).toList();
+        List<String> pistes = new ArrayList<String>();
+        for (Etape e : pa.getEtapes()) {
+            if (e.getSegment().estPiste()) pistes.add(e.getSegment().getId());
+        }
         assertEquals(5, pistes.size());
         assertEquals(5, new HashSet<>(pistes).size());
     }

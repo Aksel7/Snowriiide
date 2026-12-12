@@ -21,20 +21,13 @@ public class ControleurCriteres {
     public void lancer() {
         while (true) {
             vue.afficherCriteres(criteres);
-            int c = vue.choisir("Modifier mes critères", List.of(
+            List<String> options = Arrays.asList(
                     "Critère à optimiser", "Niveau maximum des pistes", "Exclure ou accepter un type de remontée",
-                    "Durée maximale", "Longueur maximale de descente", "Parcours varié (oui/non)", "Retour"));
+                    "Durée maximale", "Longueur maximale de descente", "Parcours varié (oui/non)", "Retour");
+            int c = vue.choisir("Modifier mes critères", options);
             switch (c) {
-                case 0: {
-                    Critere[] v = Critere.values();
-                    criteres.setCritere(v[vue.choisir("Critère à optimiser", noms(v))]);
-                    break;
-                }
-                case 1: {
-                    Niveau[] v = Niveau.values();
-                    criteres.setNiveauMax(v[vue.choisir("Niveau maximum accepté", noms(v))]);
-                    break;
-                }
+                case 0: choisirCritere(); break;
+                case 1: choisirNiveau(); break;
                 case 2: basculerType(); break;
                 case 3: criteres.setDureeMax(vue.saisirEntier("Durée maximale en secondes (0 = aucune)", 0, 86_400)); break;
                 case 4: criteres.setLongueurMax(vue.saisirEntier("Longueur maximale en mètres (0 = aucune)", 0, 1_000_000)); break;
@@ -46,8 +39,11 @@ public class ControleurCriteres {
 
     private void basculerType() {
         TypeRemontee[] v = TypeRemontee.values();
-        List<String> opts = new ArrayList<>();
-        for (TypeRemontee t : v) opts.add(t + (criteres.getTypesExclus().contains(t) ? " (exclu)" : " (accepté)"));
+        List<String> opts = new ArrayList<String>();
+        for (TypeRemontee x : v) {
+            if (criteres.getTypesExclus().contains(x)) opts.add(x + " (exclu)");
+            else opts.add(x + " (accepté)");
+        }
         TypeRemontee t = v[vue.choisir("Type de remontée à basculer", opts)];
         if (criteres.getTypesExclus().remove(t)) { vue.afficherMessage(t + " de nouveau accepté."); return; }
         criteres.getTypesExclus().add(t);
@@ -60,9 +56,17 @@ public class ControleurCriteres {
         }
     }
 
-    private static List<String> noms(Enum<?>[] v) {
-        List<String> l = new ArrayList<>();
-        for (Enum<?> e : v) l.add(e.name());
-        return l;
+    private void choisirCritere() {
+        Critere[] valeurs = Critere.values();
+        List<String> noms = new ArrayList<String>();
+        for (Critere x : valeurs) noms.add(x.name());
+        criteres.setCritere(valeurs[vue.choisir("Critère à optimiser", noms)]);
+    }
+
+    private void choisirNiveau() {
+        Niveau[] valeurs = Niveau.values();
+        List<String> noms = new ArrayList<String>();
+        for (Niveau x : valeurs) noms.add(x.name());
+        criteres.setNiveauMax(valeurs[vue.choisir("Niveau maximum accepté", noms)]);
     }
 }

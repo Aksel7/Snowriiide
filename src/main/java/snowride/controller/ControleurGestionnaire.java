@@ -29,14 +29,15 @@ public class ControleurGestionnaire extends ControleurSession {
     @Override
     public void lancer() {
         while (true) {
-            int c = vue.choisir("Menu gestionnaire (" + session.getNom() + ")", List.of(
+            List<String> options = Arrays.asList(
                     "Consulter le domaine",
                     "Ouvrir ou fermer une piste ou une remontée",
                     "Analyser l'accessibilité du domaine",
                     "Étudier l'impact d'une fermeture (sans l'appliquer)",
                     "Débit maximal entre deux points (capacité des remontées)",
                     "Sauvegarder l'état du domaine",
-                    "Retour"));
+                    "Retour");
+            int c = vue.choisir("Menu gestionnaire (" + session.getNom() + ")", options);
             switch (c) {
                 case 0: vue.afficherDomaine(domaine); break;
                 case 1: ouvrirFermer(); break;
@@ -96,7 +97,9 @@ public class ControleurGestionnaire extends ControleurSession {
                 Remontee r = (Remontee) s;
                 int nouvelle = vue.saisirEntier("Nouvelle capacité de " + r.getId() + " (actuelle " + r.getCapacite()
                         + ") en skieurs/h", 1, 100_000);
-                RapportCapacite apres = capacite.debitMax(domaine, a, b, new Filtre(), Map.of(r, nouvelle));
+                Map<Remontee, Integer> modifiees = new HashMap<Remontee, Integer>();
+                modifiees.put(r, nouvelle);
+                RapportCapacite apres = capacite.debitMax(domaine, a, b, new Filtre(), modifiees);
                 vue.afficherRapportCapacite(apres);
                 vue.afficherMessage("Débit : " + avant.getDebit() + " → " + apres.getDebit() + " skieurs/h. "
                         + "(simulation : la capacité réelle de " + r.getId() + " n'a pas changé)");

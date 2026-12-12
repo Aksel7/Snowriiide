@@ -9,7 +9,7 @@ import java.util.*;
  */
 public class Filtre {
     private Niveau niveauMax = Niveau.NOIRE;
-    private final Set<TypeRemontee> typesExclus = EnumSet.noneOf(TypeRemontee.class);
+    private final Set<TypeRemontee> typesExclus = new TreeSet<TypeRemontee>();
     private Segment simuleFerme;
 
     /** Filtre de base : seuls les segments ouverts sont acceptés. */

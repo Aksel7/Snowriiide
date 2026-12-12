@@ -21,13 +21,14 @@ public class ControleurUsager extends ControleurSession {
     @Override
     public void lancer() {
         while (true) {
-            int c = vue.choisir("Menu usager (" + session.getNom() + ")", List.of(
+            List<String> options = Arrays.asList(
                     "Consulter les pistes et remontées ouvertes",
                     "Rechercher un itinéraire entre deux points",
                     "Rechercher un parcours de glisse",
                     "Itinéraires de compromis multicritères (extension)",
                     "Définir mes critères",
-                    "Retour"));
+                    "Retour");
+            int c = vue.choisir("Menu usager (" + session.getNom() + ")", options);
             switch (c) {
                 case 0: consulter(); break;
                 case 1: itineraire(); break;
@@ -41,8 +42,13 @@ public class ControleurUsager extends ControleurSession {
 
     /** UC6 : éléments disponibles, en temps réel. */
     private void consulter() {
-        List<Segment> pistes = new ArrayList<>(), remontees = new ArrayList<>();
-        for (Segment s : domaine.getSegments()) if (s.estOuvert()) (s.estPiste() ? pistes : remontees).add(s);
+        List<Segment> pistes = new ArrayList<Segment>();
+        List<Segment> remontees = new ArrayList<Segment>();
+        for (Segment s : domaine.getSegments()) {
+            if (!s.estOuvert()) continue;
+            if (s.estPiste()) pistes.add(s);
+            else remontees.add(s);
+        }
         vue.afficherTitre("Éléments ouverts sur " + domaine.getNom());
         vue.afficherSegments("Pistes ouvertes", pistes);
         vue.afficherSegments("Remontées ouvertes", remontees);

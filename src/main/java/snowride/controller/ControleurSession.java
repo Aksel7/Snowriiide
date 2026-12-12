@@ -3,7 +3,6 @@ package snowride.controller;
 import snowride.model.*;
 import snowride.view.Vue;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Base commune aux contrôleurs d'une session : saisie contrôlée d'un point ou d'un segment.
@@ -33,8 +32,12 @@ abstract class ControleurSession {
             String id = vue.saisirTexte(role + " (identifiant, ? pour la liste, vide pour annuler)");
             if (id.isEmpty()) return null;
             if (id.equals("?")) {
-                vue.afficherMessage("Points : " + domaine.getPoints().stream()
-                        .map(Point::toString).collect(Collectors.joining(", ")));
+                String liste = "";
+                for (Point point : domaine.getPoints()) {
+                    if (!liste.isEmpty()) liste = liste + ", ";
+                    liste = liste + point;
+                }
+                vue.afficherMessage("Points : " + liste);
                 continue;
             }
             Point p = domaine.trouverPoint(id);

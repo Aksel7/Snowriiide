@@ -10,6 +10,7 @@ public abstract class Segment {
     private final Point origine;
     private final Point extremite;
     private Etat etat;
+    private int index = -1;
 
     protected Segment(String id, String nom, Point origine, Point extremite, Etat etat) {
         this.id = id;
@@ -34,6 +35,11 @@ public abstract class Segment {
     public void ouvrir() { etat = Etat.OUVERT; }
     public void fermer() { etat = Etat.FERME; }
     public boolean estOuvert() { return etat == Etat.OUVERT; }
+
+    /** Position du segment dans la liste des segments du domaine (de 0 à m-1). */
+    public int getIndex() { return index; }
+
+    void setIndex(int index) { this.index = index; }
 
     public String getId() { return id; }
     public String getNom() { return nom; }

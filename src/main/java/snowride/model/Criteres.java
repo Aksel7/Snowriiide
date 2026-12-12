@@ -10,7 +10,7 @@ import java.util.*;
 public class Criteres {
     private Critere critere = Critere.DUREE;
     private Niveau niveauMax = Niveau.NOIRE;
-    private final Set<TypeRemontee> typesExclus = EnumSet.noneOf(TypeRemontee.class);
+    private final Set<TypeRemontee> typesExclus = new TreeSet<TypeRemontee>();
     private int dureeMax = 0;       // en secondes, 0 = pas de limite
     private int longueurMax = 0;    // en mètres, 0 = pas de limite
     private int nbDescentes = 1;

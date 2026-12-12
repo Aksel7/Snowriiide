@@ -30,6 +30,7 @@ public class Domaine {
 
     /** Ajoute un segment entre deux points déjà présents. */
     public void ajouterSegment(Segment s) {
+        s.setIndex(segments.size());
         segments.add(s);
         segmentsParId.put(s.getId(), s);
         sortants.get(s.getOrigine().getIndex()).add(s);

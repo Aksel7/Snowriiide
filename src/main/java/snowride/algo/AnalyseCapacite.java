@@ -6,25 +6,32 @@ import java.util.*;
 /**
  * Débit maximal de skieurs entre deux points (évolution du besoin, rendu 3 section 6).
  *
- * <p>Le domaine est vu comme un réseau de transport : chaque remontée accessible est un arc
- * de capacité égale à sa capacité horaire, chaque piste un arc de capacité infinie
- * (une piste ne limite pas le débit). On calcule un flot maximal par l'algorithme
- * d'Edmonds-Karp (Ford-Fulkerson où le chemin augmentant est cherché par BFS dans le
- * graphe résiduel). Complexité : O(n · m²) avec n points et m segments.</p>
+ * Le domaine est vu comme un réseau de transport : chaque remontée ouverte est un arc de
+ * capacité égale à sa capacité horaire, chaque piste un arc de capacité infinie
+ * (une piste ne limite pas le débit).
  *
- * <p>Théorème flot max / coupe min : après le calcul, les points atteignables depuis la source
- * dans le graphe résiduel forment un côté de la coupe minimale ; les remontées qui sortent de
- * ce côté sont saturées et sont les goulots d'étranglement.</p>
+ * Algorithme d'Edmonds-Karp (Ford-Fulkerson où le chemin améliorant est cherché par un BFS) :
+ *   1. on cherche dans le « graphe résiduel » un chemin de la source au puits dont tous
+ *      les arcs ont encore de la place ;
+ *   2. on fait passer sur ce chemin autant de skieurs que le petit arc le permet ;
+ *   3. on recommence jusqu'à ce qu'il n'y ait plus de chemin.
+ * Le graphe résiduel contient pour chaque arc un « arc inverse » : il permet de défaire
+ * un passage décidé plus tôt si c'est utile.
+ * Complexité : O(n · m²) avec n points et m segments.
  *
- * <p>Pour étudier une amélioration, on passe des capacités modifiées : le domaine n'est pas touché.</p>
+ * Coupe minimale : à la fin, les points encore atteignables depuis la source forment un côté
+ * de la coupe. Les remontées qui en sortent sont saturées : ce sont les goulots d'étranglement.
+ *
+ * Pour étudier une amélioration, on passe des capacités modifiées : le domaine n'est pas touché.
  */
 public class AnalyseCapacite {
 
+    /** Capacité « infinie » d'une piste (assez grande, mais sans risque de dépassement). */
     private static final long INFINI = Long.MAX_VALUE / 4;
 
     /** Débit maximal avec les capacités du domaine. */
     public RapportCapacite debitMax(Domaine d, Point source, Point puits, Filtre filtre) {
-        return debitMax(d, source, puits, filtre, Collections.emptyMap());
+        return debitMax(d, source, puits, filtre, new HashMap<Remontee, Integer>());
     }
 
     /**
@@ -37,78 +44,131 @@ public class AnalyseCapacite {
         PlusCourtChemin.verifierPoint(d, source, "départ");
         PlusCourtChemin.verifierPoint(d, puits, "arrivée");
         if (source == puits) throw new IllegalArgumentException("Le départ et l'arrivée doivent être différents.");
-        for (Map.Entry<Remontee, Integer> e : capacitesModifiees.entrySet())
-            if (e.getValue() <= 0) throw new IllegalArgumentException("La capacité de " + e.getKey().getId() + " doit être > 0.");
-
-        // Graphe résiduel : pour chaque segment accepté, un arc et son arc retour (capacité 0).
-        int n = d.nbPoints();
-        List<Segment> segs = new ArrayList<>();
-        for (Segment s : d.getSegments()) if (filtre.accepte(s)) segs.add(s);
-        int m = segs.size();
-        int[] de = new int[2 * m], vers = new int[2 * m];
-        long[] cap = new long[2 * m];
-        List<List<Integer>> adj = new ArrayList<>();
-        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
-        for (int i = 0; i < m; i++) {
-            Segment s = segs.get(i);
-            int u = s.getOrigine().getIndex(), v = s.getExtremite().getIndex();
-            de[2 * i] = u; vers[2 * i] = v;
-            cap[2 * i] = s instanceof Remontee ? capacitesModifiees.getOrDefault(s, ((Remontee) s).getCapacite()) : INFINI;
-            de[2 * i + 1] = v; vers[2 * i + 1] = u; cap[2 * i + 1] = 0;
-            adj.get(u).add(2 * i);
-            adj.get(v).add(2 * i + 1);
+        for (Remontee r : capacitesModifiees.keySet()) {
+            if (capacitesModifiees.get(r) <= 0)
+                throw new IllegalArgumentException("La capacité de " + r.getId() + " doit être > 0.");
         }
-        long[] capInitiale = cap.clone();
 
-        int s0 = source.getIndex(), t = puits.getIndex();
+        // --- Construction du graphe résiduel ---
+        // Le segment numéro i donne deux arcs : l'arc 2i (sens normal) et l'arc 2i+1 (sens inverse, capacité 0).
+        int n = d.nbPoints();
+        List<Segment> segments = new ArrayList<Segment>();
+        for (Segment s : d.getSegments()) {
+            if (filtre.accepte(s)) segments.add(s);
+        }
+        int m = segments.size();
+
+        int[] origineArc = new int[2 * m];       // index du point de départ de chaque arc
+        int[] extremiteArc = new int[2 * m];     // index du point d'arrivée de chaque arc
+        long[] capaciteArc = new long[2 * m];    // place restante sur chaque arc
+        List<List<Integer>> arcsDuPoint = new ArrayList<List<Integer>>();
+        for (int i = 0; i < n; i++) arcsDuPoint.add(new ArrayList<Integer>());
+
+        for (int i = 0; i < m; i++) {
+            Segment s = segments.get(i);
+            int u = s.getOrigine().getIndex();
+            int v = s.getExtremite().getIndex();
+
+            long capacite = INFINI;                          // une piste ne limite pas
+            if (s instanceof Remontee) {
+                Remontee r = (Remontee) s;
+                if (capacitesModifiees.containsKey(r)) capacite = capacitesModifiees.get(r);
+                else capacite = r.getCapacite();
+            }
+
+            origineArc[2 * i] = u;
+            extremiteArc[2 * i] = v;
+            capaciteArc[2 * i] = capacite;
+            origineArc[2 * i + 1] = v;
+            extremiteArc[2 * i + 1] = u;
+            capaciteArc[2 * i + 1] = 0;
+            arcsDuPoint.get(u).add(2 * i);
+            arcsDuPoint.get(v).add(2 * i + 1);
+        }
+        long[] capaciteInitiale = capaciteArc.clone();
+
+        // --- Boucle d'Edmonds-Karp ---
+        int s0 = source.getIndex();
+        int t = puits.getIndex();
         long total = 0;
-        int[] arcPred = new int[n];
         while (true) {
-            Arrays.fill(arcPred, -1);
+            // BFS : on cherche un chemin avec de la place, en retenant l'arc qui mène à chaque point
+            int[] arcPrecedent = new int[n];
+            Arrays.fill(arcPrecedent, -1);
             boolean[] vu = new boolean[n];
-            Deque<Integer> file = new ArrayDeque<>();
-            file.add(s0); vu[s0] = true;
+            Queue<Integer> file = new LinkedList<Integer>();
+            file.add(s0);
+            vu[s0] = true;
             while (!file.isEmpty() && !vu[t]) {
                 int u = file.poll();
-                for (int a : adj.get(u)) {
-                    if (cap[a] > 0 && !vu[vers[a]]) {
-                        vu[vers[a]] = true;
-                        arcPred[vers[a]] = a;
-                        file.add(vers[a]);
+                for (int arc : arcsDuPoint.get(u)) {
+                    int v = extremiteArc[arc];
+                    if (capaciteArc[arc] > 0 && !vu[v]) {
+                        vu[v] = true;
+                        arcPrecedent[v] = arc;
+                        file.add(v);
                     }
                 }
             }
-            if (!vu[t]) break;
-            long delta = INFINI;
-            for (int v = t; v != s0; v = de[arcPred[v]]) delta = Math.min(delta, cap[arcPred[v]]);
-            if (delta >= INFINI) {
+            if (!vu[t]) break;     // plus de chemin : le débit est maximal
+
+            // quantité qu'on peut faire passer = plus petite place restante sur le chemin
+            long passage = INFINI;
+            int v = t;
+            while (v != s0) {
+                int arc = arcPrecedent[v];
+                passage = Math.min(passage, capaciteArc[arc]);
+                v = origineArc[arc];
+            }
+            if (passage >= INFINI) {
                 // chemin fait uniquement de pistes : aucune remontée ne limite le passage
-                return new RapportCapacite(source, puits, RapportCapacite.ILLIMITE, List.of(), Map.of());
+                return new RapportCapacite(source, puits, RapportCapacite.ILLIMITE,
+                        new ArrayList<Remontee>(), new HashMap<Remontee, Long>());
             }
-            for (int v = t; v != s0; v = de[arcPred[v]]) {
-                cap[arcPred[v]] -= delta;
-                cap[arcPred[v] ^ 1] += delta;
+
+            // on retire la place utilisée sur chaque arc, et on l'ajoute sur l'arc inverse
+            v = t;
+            while (v != s0) {
+                int arc = arcPrecedent[v];
+                capaciteArc[arc] -= passage;
+                capaciteArc[inverse(arc)] += passage;
+                v = origineArc[arc];
             }
-            total += delta;
+            total += passage;
         }
 
-        // Coupe minimale : côté source = points atteignables dans le résiduel.
+        // --- Coupe minimale : points encore atteignables depuis la source ---
         boolean[] cote = new boolean[n];
-        Deque<Integer> file = new ArrayDeque<>();
-        file.add(s0); cote[s0] = true;
+        Queue<Integer> file = new LinkedList<Integer>();
+        file.add(s0);
+        cote[s0] = true;
         while (!file.isEmpty()) {
             int u = file.poll();
-            for (int a : adj.get(u)) if (cap[a] > 0 && !cote[vers[a]]) { cote[vers[a]] = true; file.add(vers[a]); }
+            for (int arc : arcsDuPoint.get(u)) {
+                int v = extremiteArc[arc];
+                if (capaciteArc[arc] > 0 && !cote[v]) {
+                    cote[v] = true;
+                    file.add(v);
+                }
+            }
         }
-        List<Remontee> goulots = new ArrayList<>();
-        Map<Remontee, Long> flux = new LinkedHashMap<>();
+
+        List<Remontee> goulots = new ArrayList<Remontee>();
+        Map<Remontee, Long> fluxParRemontee = new LinkedHashMap<Remontee, Long>();
         for (int i = 0; i < m; i++) {
-            if (!(segs.get(i) instanceof Remontee)) continue;
-            Remontee r = (Remontee) segs.get(i);
-            long f = capInitiale[2 * i] - cap[2 * i];
-            if (f > 0) flux.put(r, f);
-            if (cote[de[2 * i]] && !cote[vers[2 * i]]) goulots.add(r);
+            if (!(segments.get(i) instanceof Remontee)) continue;
+            Remontee r = (Remontee) segments.get(i);
+            long flux = capaciteInitiale[2 * i] - capaciteArc[2 * i];
+            if (flux > 0) fluxParRemontee.put(r, flux);
+            boolean sortDeLaCoupe = cote[origineArc[2 * i]] && !cote[extremiteArc[2 * i]];
+            if (sortDeLaCoupe) goulots.add(r);
         }
-        return new RapportCapacite(source, puits, total, goulots, flux);
+        return new RapportCapacite(source, puits, total, goulots, fluxParRemontee);
+    }
+
+    /** Numéro de l'arc inverse : 2i et 2i+1 vont ensemble. */
+    private static int inverse(int arc) {
+        if (arc % 2 == 0) return arc + 1;
+        return arc - 1;
     }
 }

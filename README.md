@@ -62,7 +62,7 @@ docs/livrables/           cahier des charges, diagrammes, plan de tests
 
 ### Prérequis
 
-Vérifier qu'un JDK est installé (Java 17 ou plus recommandé) :
+Vérifier qu'un JDK est installé (Java 11 ou plus) :
 
 ```bash
 java -version

@@ -34,14 +34,40 @@ public class ValidateurDomaine {
         return p;
     }
 
-    /** Règle 9 : la valeur fait partie de l'énumération. */
-    public <E extends Enum<E>> E valeurConnue(Class<E> type, String texte, String ou, String champ) {
-        try {
-            return Enum.valueOf(type, texte);
-        } catch (IllegalArgumentException ex) {
-            erreurs.add(ou + " : " + champ + " " + texte + " inconnu");
-            return null;
+    /** Règle 9 : le niveau fait partie de l'énumération Niveau (sinon erreur et résultat null). */
+    public Niveau niveau(String texte, String ou) {
+        for (Niveau n : Niveau.values()) {
+            if (n.name().equals(texte)) return n;
         }
+        erreurs.add(ou + " : niveau " + texte + " inconnu");
+        return null;
+    }
+
+    /** Règle 9 : l'état fait partie de l'énumération Etat (sinon erreur et résultat null). */
+    public Etat etat(String texte, String ou) {
+        for (Etat e : Etat.values()) {
+            if (e.name().equals(texte)) return e;
+        }
+        erreurs.add(ou + " : état " + texte + " inconnu");
+        return null;
+    }
+
+    /** Règle 9 : le type de remontée est connu (sinon erreur et résultat null). */
+    public TypeRemontee typeRemontee(String texte, String ou) {
+        for (TypeRemontee t : TypeRemontee.values()) {
+            if (t.name().equals(texte)) return t;
+        }
+        erreurs.add(ou + " : type " + texte + " inconnu");
+        return null;
+    }
+
+    /** Règle 9 : le type de bâtiment est connu (sinon erreur et résultat null). */
+    public TypeBatiment typeBatiment(String texte, String ou) {
+        for (TypeBatiment t : TypeBatiment.values()) {
+            if (t.name().equals(texte)) return t;
+        }
+        erreurs.add(ou + " : type " + texte + " inconnu");
+        return null;
     }
 
     /** Règle 4 : valeur strictement positive. */

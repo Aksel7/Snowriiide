@@ -6,10 +6,9 @@ import snowride.io.*;
 import snowride.model.*;
 import snowride.view.Vue;
 
-import java.io.IOException;
-import java.nio.file.*;
+import java.io.File;
+import java.nio.file.Path;
 import java.util.*;
-import java.util.stream.*;
 
 /**
  * Contrôleur d'entrée : choix du domaine (chargé par {@link ChargeurDomaine}), création des sessions
@@ -35,22 +34,42 @@ public class ControleurPrincipal {
         vue.afficherTitre("SnowRide : gestion d'un domaine skiable");
         while (true) {
             Path dossier = choisirDossier();
-            if (dossier == null) { vue.afficherMessage("Au revoir."); return; }
+            if (dossier == null) {
+                vue.afficherMessage("Au revoir.");
+                return;
+            }
             Domaine d = charger(dossier);
             if (d == null) continue;
-            if (!travailler(d, dossier)) { vue.afficherMessage("Au revoir."); return; }
+            boolean continuer = travailler(d, dossier);
+            if (!continuer) {
+                vue.afficherMessage("Au revoir.");
+                return;
+            }
         }
     }
 
-    /** @return les dossiers de domaines (ceux qui contiennent un domaine.txt), y compris ceux de invalides/ */
+    /**
+     * Cherche les dossiers de domaines : ceux qui contiennent un domaine.txt,
+     * directement dans la racine (petitval...) ou un niveau plus bas (invalides/01_...).
+     */
     List<Path> dossiersDomaines() {
-        List<Path> r = new ArrayList<>();
-        try (Stream<Path> s = Files.walk(racine, 2)) {
-            s.filter(p -> Files.isRegularFile(p.resolve("domaine.txt"))).sorted().forEach(r::add);
-        } catch (IOException e) {
-            vue.afficherErreur("Impossible de lire le dossier " + racine + " : " + e.getMessage());
+        List<Path> resultat = new ArrayList<Path>();
+        File[] niveau1 = racine.toFile().listFiles();
+        if (niveau1 == null) {
+            vue.afficherErreur("Impossible de lire le dossier " + racine);
+            return resultat;
         }
-        return r;
+        for (File f1 : niveau1) {
+            if (!f1.isDirectory()) continue;
+            if (new File(f1, "domaine.txt").isFile()) resultat.add(f1.toPath());
+            File[] niveau2 = f1.listFiles();
+            if (niveau2 == null) continue;
+            for (File f2 : niveau2) {
+                if (f2.isDirectory() && new File(f2, "domaine.txt").isFile()) resultat.add(f2.toPath());
+            }
+        }
+        Collections.sort(resultat);   // ordre alphabétique
+        return resultat;
     }
 
     private Path choisirDossier() {
@@ -60,20 +79,28 @@ public class ControleurPrincipal {
                     + ". Lancez le programme depuis la racine du projet ou passez le dossier en argument.");
             return null;
         }
-        List<String> options = dossiers.stream().map(p -> racine.relativize(p).toString().replace('\\', '/'))
-                .collect(Collectors.toList());
+        List<String> options = new ArrayList<String>();
+        for (Path p : dossiers) {
+            String nom = racine.relativize(p).toString().replace('\\', '/');
+            options.add(nom);
+        }
         options.add("Quitter");
         int c = vue.choisir("Choisir un domaine skiable", options);
-        return c == dossiers.size() ? null : dossiers.get(c);
+        if (c == dossiers.size()) return null;   // dernier choix : Quitter
+        return dossiers.get(c);
     }
 
     /** Charge le domaine et affiche les erreurs éventuelles ; null si le chargement échoue. */
     Domaine charger(Path dossier) {
         try {
             Domaine d = new ChargeurDomaine().charger(dossier);
-            long pistes = d.getSegments().stream().filter(Segment::estPiste).count();
+            int nbPistes = 0;
+            for (Segment s : d.getSegments()) {
+                if (s.estPiste()) nbPistes++;
+            }
+            int nbRemontees = d.getSegments().size() - nbPistes;
             vue.afficherMessage("Domaine « " + d.getNom() + " » chargé : " + d.nbPoints() + " points, "
-                    + pistes + " pistes, " + (d.getSegments().size() - pistes) + " remontées.");
+                    + nbPistes + " pistes, " + nbRemontees + " remontées.");
             avertirSiNonConnexe(d);
             return d;
         } catch (FormatFichierException e) {
@@ -103,9 +130,10 @@ public class ControleurPrincipal {
         ouvrir(nouvelleSession(sessions, d), dossier);
         while (true) {
             Session a = sessions.getActive();
+            List<String> options = Arrays.asList("Reprendre la session active", "Nouvelle session",
+                    "Changer de session", "Changer de domaine", "Quitter");
             int c = vue.choisir("Sessions sur " + d.getNom() + " (active : " + a.getNom() + ", " + a.getProfil() + ")",
-                    List.of("Reprendre la session active", "Nouvelle session", "Changer de session",
-                            "Changer de domaine", "Quitter"));
+                    options);
             switch (c) {
                 case 0: ouvrir(a, dossier); break;
                 case 1: ouvrir(nouvelleSession(sessions, d), dossier); break;
@@ -117,19 +145,25 @@ public class ControleurPrincipal {
     }
 
     private Session nouvelleSession(GestionSessions sessions, Domaine d) {
-        int p = vue.choisir("Profil de la nouvelle session", List.of("Usager", "Gestionnaire"));
-        Profil profil = p == 0 ? Profil.USAGER : Profil.GESTIONNAIRE;
+        int p = vue.choisir("Profil de la nouvelle session", Arrays.asList("Usager", "Gestionnaire"));
+        Profil profil = Profil.USAGER;
+        String prefixe = "usager";
+        if (p == 1) {
+            profil = Profil.GESTIONNAIRE;
+            prefixe = "gestionnaire";
+        }
         String nom = vue.saisirTexte("Nom de la session (vide = automatique)");
-        if (nom.isEmpty()) nom = (profil == Profil.USAGER ? "usager" : "gestionnaire") + (sessions.getSessions().size() + 1);
+        if (nom.isEmpty()) nom = prefixe + (sessions.getSessions().size() + 1);
         return sessions.nouvelleSession(nom, profil, d);
     }
 
     private void changerSession(GestionSessions sessions, Path dossier) {
-        List<Session> l = sessions.getSessions();
-        List<String> options = l.stream().map(s -> s.getNom() + " (" + s.getProfil() + ")").collect(Collectors.toList());
-        Session s = l.get(vue.choisir("Choisir une session", options));
-        sessions.changerSession(s);
-        ouvrir(s, dossier);
+        List<Session> liste = sessions.getSessions();
+        List<String> options = new ArrayList<String>();
+        for (Session s : liste) options.add(s.getNom() + " (" + s.getProfil() + ")");
+        Session choisie = liste.get(vue.choisir("Choisir une session", options));
+        sessions.changerSession(choisie);
+        ouvrir(choisie, dossier);
     }
 
     /** Ouvre le menu qui correspond au profil de la session. */

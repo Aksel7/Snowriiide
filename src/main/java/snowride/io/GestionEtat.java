@@ -17,7 +17,7 @@ public class GestionEtat {
         for (ChargeurDomaine.Ligne l : ChargeurDomaine.lire(f, 3)) {
             String ou = "etat.txt ligne " + l.numero;
             Segment s = v.elementExistant(d, l.champs[1], ou);
-            Etat e = v.valeurConnue(Etat.class, l.champs[2], ou, "état");
+            Etat e = v.etat(l.champs[2], ou);
             if (s == null || e == null) continue;
             if (e == Etat.OUVERT) s.ouvrir(); else s.fermer();
         }

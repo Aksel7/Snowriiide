@@ -45,7 +45,9 @@ class ModeleTest {
         assertEquals(540, it.dureeTotale());
         assertEquals(4100, it.longueurTotale());
         assertEquals(0, it.nbRemontees());
-        assertEquals(List.of(150, 400, 540), it.getEtapes().stream().map(Etape::getDureeCumulee).toList());
+        List<Integer> cumuls = new ArrayList<Integer>();
+        for (Etape e : it.getEtapes()) cumuls.add(e.getDureeCumulee());
+        assertEquals(List.of(150, 400, 540), cumuls);
     }
 
     @Test @DisplayName("TU-05 Nombre de descentes d'un Parcours")
