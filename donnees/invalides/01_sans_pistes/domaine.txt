@@ -1,0 +1,6 @@
+nom=Invalide 01_sans_pistes
+versionFormat=1
+vitesseVerte=200
+vitesseBleu=300
+vitesseRouge=400
+vitesseNoire=500

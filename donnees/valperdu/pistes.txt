@@ -1,0 +1,4 @@
+id;nom;depart;arrivee;niveau;longueur;etat
+D1;Grande Bleue;V2;V1;BLEUE;2100;OUVERT
+D2;Vallon;V2;V3;ROUGE;1200;OUVERT
+D3;Refuge;V4;V3;NOIRE;900;OUVERT

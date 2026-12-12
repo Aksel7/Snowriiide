@@ -1,0 +1,6 @@
+nom=Invalide 11_sans_acces
+versionFormat=1
+vitesseVerte=200
+vitesseBleu=300
+vitesseRouge=400
+vitesseNoire=500

@@ -1,0 +1,4 @@
+id;nom;depart;arrivee;type;duree;attente;etat;capacite_h
+R1;Telecabine du Village;P1;P2;TELECABINE;6;2;OUVERT;1200
+R2;Telesiege du Sommet;P2;P3;TELESIEGE;7;3;OUVERT;1800
+R3;Teleski des Marmottes;P1;B1;TELESKI;5;1;OUVERT;600

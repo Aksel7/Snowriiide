@@ -1,0 +1,6 @@
+nom=Petitval
+versionFormat=1
+vitesseVerte=200
+vitesseBleu=300
+vitesseRouge=400
+vitesseNoire=500

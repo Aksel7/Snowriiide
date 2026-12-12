@@ -1,3 +1,0 @@
-# type;id;etat
-type;id;etat
-PISTE;P99;FERME

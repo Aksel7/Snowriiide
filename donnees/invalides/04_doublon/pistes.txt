@@ -1,0 +1,7 @@
+id;nom;depart;arrivee;niveau;longueur;etat
+S1;Chamois;P3;P2;NOIRE;1500;OUVERT
+S1;Edelweiss;P3;P2;BLEUE;2400;OUVERT
+S3;Retour Village;P2;P1;ROUGE;2000;OUVERT
+S4;Ecureuils;P2;B1;VERTE;600;OUVERT
+S5;Chalet;B1;P1;VERTE;1200;OUVERT
+S6;Combe;P3;B1;ROUGE;2800;OUVERT

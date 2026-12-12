@@ -1,0 +1,5 @@
+id;nom;type;altitude;acces
+P1;Village;STATION;1200;NON
+P2;Plateau;JONCTION;1600;NON
+P3;Sommet;SOMMET;2100;NON
+B1;Restaurant Le Chalet;RESTAURANT;1450;NON

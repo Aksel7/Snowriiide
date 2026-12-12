@@ -1,7 +1,0 @@
-# Domaine minimal : un seul point d accès, aucun segment (test TL-08)
-nom=Domaine minimal
-version_format=1
-vitesse_VERTE=4
-vitesse_BLEUE=6
-vitesse_ROUGE=8
-vitesse_NOIRE=10

@@ -1,0 +1,2 @@
+id;nom;type;altitude;acces
+M1;Parking;STATION;1000;OUI

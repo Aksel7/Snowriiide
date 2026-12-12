@@ -1,0 +1,5 @@
+id;nom;type;altitude;acces
+V1;Station;STATION;1000;OUI
+V2;Crete;SOMMET;1700;NON
+V3;Vallon;JONCTION;1300;NON
+V4;Refuge;SOMMET;1900;NON

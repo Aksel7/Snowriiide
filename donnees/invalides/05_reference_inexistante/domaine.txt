@@ -1,0 +1,6 @@
+nom=Invalide 05_reference_inexistante
+versionFormat=1
+vitesseVerte=200
+vitesseBleu=300
+vitesseRouge=400
+vitesseNoire=500

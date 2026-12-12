@@ -1,3 +1,0 @@
-# type;id;etat — état sauvegardé par le gestionnaire, réappliqué au chargement
-type;id;etat
-REMONTEE;L2;FERME

@@ -1,7 +1,0 @@
-# Domaine fictif de taille réaliste : 4 secteurs reliés par un seul segment dans chaque sens
-nom=Grande Combe
-version_format=1
-vitesse_VERTE=4
-vitesse_BLEUE=6
-vitesse_ROUGE=8
-vitesse_NOIRE=10
