@@ -1,4 +1,178 @@
-# CHANGELOG — SnowRide (Projet Théorie des graphes ING2)
+main
+
+Commits on Dec 7, 2026
+  ok final
+  aksel-sahali committed on Dec 7, 2026   a63cf31
+  affichage
+  maxence committed on Dec 7, 2026   83679c7
+
+Commits on Dec 6, 2026
+  Merge pull request #4 from snowride/extension-et-tests
+  aksel-sahali committed on Dec 6, 2026   82a4df4
+  petit fix
+  aksel-sahali committed on Dec 6, 2026   0267c66
+  tests finaux
+  maxence committed on Dec 6, 2026   53dfd9a
+
+Commits on Dec 5, 2026
+  ca compile
+  gabriel committed on Dec 5, 2026   8385fbc
+  tests algo
+  maxence committed on Dec 5, 2026   58b52e0
+  div 0
+  gabriel committed on Dec 5, 2026   a403892
+  le reste des invalides
+  aksel-sahali committed on Dec 5, 2026   66b2a33
+
+Commits on Dec 4, 2026
+  invalides 1-6
+  aksel-sahali committed on Dec 4, 2026   73f780f
+  main
+  maxence committed on Dec 4, 2026   c920f07
+
+Commits on Dec 3, 2026
+  ctrl gestionnaire
+  maxence committed on Dec 3, 2026   708e64a
+  capacite
+  gabriel committed on Dec 3, 2026   2c91b2a
+
+Commits on Dec 2, 2026
+  grandecombe
+  aksel-sahali committed on Dec 2, 2026   0ebd3f2
+
+Commits on Dec 1, 2026
+  pareto wip
+  gabriel committed on Dec 1, 2026   d6eee98
+  ctrl usager
+  maxence committed on Dec 1, 2026   1d92c4c
+
+Commits on Nov 30, 2026
+  parcours
+  gabriel committed on Nov 30, 2026   cef27b3
+
+Commits on Nov 29, 2026
+  Merge pull request #3 from snowride/moteur-et-console
+  maxence committed on Nov 29, 2026   561cb6b
+  petitval + valperdu
+  aksel-sahali committed on Nov 29, 2026   67c3b36
+
+Commits on Nov 28, 2026
+  fix egalite
+  gabriel committed on Nov 28, 2026   f035181
+  update
+  maxence committed on Nov 28, 2026   5fd0fb3
+  accessibilite
+  gabriel committed on Nov 28, 2026   44e59c5
+  etat
+  aksel-sahali committed on Nov 28, 2026   3cad965
+
+Commits on Nov 27, 2026
+  menus console
+  maxence committed on Nov 27, 2026   baef556
+  validateur
+  aksel-sahali committed on Nov 27, 2026   f6d7dfa
+
+Commits on Nov 26, 2026
+  dijkstra
+  gabriel committed on Nov 26, 2026   334b76f
+
+Commits on Nov 25, 2026
+  suite chargeur
+  aksel-sahali committed on Nov 25, 2026   59d8f48
+
+Commits on Nov 24, 2026
+  chemin contraintes
+  gabriel committed on Nov 24, 2026   b6f057a
+
+Commits on Nov 23, 2026
+  chargeur debut
+  aksel-sahali committed on Nov 23, 2026   25fd91f
+
+Commits on Nov 22, 2026
+  Merge pull request #2 from snowride/modele-domaine
+  gabriel committed on Nov 22, 2026   2d2b82d
+  test
+  maxence committed on Nov 22, 2026   43588d1
+
+Commits on Nov 21, 2026
+  lignes vides
+  aksel-sahali committed on Nov 21, 2026   96abc72
+  fix
+  gabriel committed on Nov 21, 2026   917f235
+  saisies
+  maxence committed on Nov 21, 2026   4a81c75
+  feat(modele): Domaine
+  gabriel committed on Nov 21, 2026   c12b3fd
+
+Commits on Nov 20, 2026
+  lecteur csv
+  aksel-sahali committed on Nov 20, 2026   a8f4a22
+
+Commits on Nov 19, 2026
+  wip
+  gabriel committed on Nov 19, 2026   7ca729c
+
+Commits on Nov 18, 2026
+  Vue
+  maxence committed on Nov 18, 2026   35369a3
+
+Commits on Nov 17, 2026
+  point batiment
+  gabriel committed on Nov 17, 2026   c3a7c75
+
+Commits on Nov 16, 2026
+  enums
+  gabriel committed on Nov 16, 2026   7d5f497
+
+Commits on Nov 15, 2026
+  Merge pull request #1 from snowride/init-structure
+  aksel-sahali committed on Nov 15, 2026   cc2e866
+
+Commits on Nov 14, 2026
+  oups pistes.txt
+  aksel-sahali committed on Nov 14, 2026   4f0e166
+  sens pistes
+  gabriel committed on Nov 14, 2026   8bb52f2
+  minimal
+  aksel-sahali committed on Nov 14, 2026   a10fc1f
+  VueTest
+  maxence committed on Nov 14, 2026   57e0578
+
+Commits on Nov 13, 2026
+  suite exceptions
+  aksel-sahali committed on Nov 13, 2026   be2d290
+
+Commits on Nov 12, 2026
+  chore: packages + exceptions
+  aksel-sahali committed on Nov 12, 2026   3f39dc2
+
+Commits on Nov 11, 2026
+  criteres
+  gabriel committed on Nov 11, 2026   55db1cb
+
+Commits on Nov 9, 2026
+  outils test
+  maxence committed on Nov 9, 2026   664cc57
+
+Commits on Nov 7, 2026
+  typo
+  maxence committed on Nov 7, 2026   6e7ea7f
+  format txt brouillon
+  aksel-sahali committed on Nov 7, 2026   7af971d
+  notes graphe
+  gabriel committed on Nov 7, 2026   85eed20
+
+Commits on Nov 5, 2026
+  modifs
+  maxence committed on Nov 5, 2026   6501d65
+
+Commits on Nov 4, 2026
+  cas d'utilisation
+  gabriel committed on Nov 4, 2026   2028da7
+
+Commits on Nov 2, 2026
+  Initial commit
+  aksel-sahali committed on Nov 2, 2026   f02b739# CHANGELOG — SnowRide (Projet Théorie des graphes ING2)
 
 Suivi chronologique des livrables entre Aksel, Gabriel et Maxence, du 2 novembre au 7 décembre 2026 (`src/`, `donnees/`, `test/`).
 
